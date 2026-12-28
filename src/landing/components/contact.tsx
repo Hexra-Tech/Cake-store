@@ -1,5 +1,5 @@
 import { Star, Phone, Mail, Send } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { useState } from "react";
 import { toast } from "sonner";
 

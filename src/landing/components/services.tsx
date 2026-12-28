@@ -1,6 +1,6 @@
 import { Cake, Coffee, Truck, Heart, ShoppingCart, Sparkles } from "lucide-react";
-import { motion} from "framer-motion";
-import type { Variants } from "framer-motion";
+import { motion} from "motion/react";
+import type { Variants } from "motion/react";
 
 const cardVariants: Variants = {
   hidden: { opacity: 0, y: 40 },

@@ -12,7 +12,7 @@ import { ContactSection } from "../landing/components/contact";
 import { FooterSection } from "../landing/components/footer";
 import { ServicesSection } from "../landing/components/services";
 import { FaqSection } from "../landing/components/fqs";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { useCart } from "@/hooks/useCart";
 import Snowfall from 'react-snowfall';
 
@@ -122,149 +122,11 @@ export default function CakeShop(): JSX.Element {
         />
       )}
 
-      {/* Layered SVG snow pile at the bottom to simulate accumulation */}
-      <div className="pointer-events-none fixed left-0 bottom-0 w-full z-50">
-        <div className="w-full max-w-[1600px] mx-auto">
-          <svg viewBox="0 0 1440 200" preserveAspectRatio="none" className="w-full h-20 md:h-28">
-            <path d="M0,120 C200,20 400,180 720,140 C1040,100 1240,180 1440,120 L1440,200 L0,200 Z" fill="#ffffff" opacity="0.00" />
-            <path d="M0,140 C220,80 420,200 720,160 C1020,120 1220,200 1440,140 L1440,200 L0,200 Z" fill="#ffffff" opacity="0.95" />
-          </svg>
-        </div>
-      </div>
-
-
-
-      {/* NAV */}
-      <nav className="bg-white/70 backdrop-blur sticky top-0 z-40 border-b shadow-sm  overflow-hidden">
-       
-       
-        {/* Santa Animation - Continuous Loop */}
-        {santaAnimating > 0 && (
-          <motion.div
-            key={santaAnimating} // Key changes to force re-animation
-            initial={{ left: "-100px" }}
-            animate={{ left: "calc(100% + 100px)" }}
-            transition={{ duration: 10, ease: "linear" }}
-            className="absolute top-1/2 -translate-y-1/2 z-50 pointer-events-none"
-            style={{ 
-              width: "100px", 
-              height: "100px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center"
-            }}
-          >
-            <img 
-              src="santaa.png" 
-              alt="Santa" 
-              style={{ width: "100%", height: "100%", objectFit: "contain" }}
-            />
-          </motion.div>
-        )}
-
-
-        <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
-          {/* Left: Logo */}
-          <a href="/">
-            <img src="logo.png" alt="3vivi bakery" className="h-10 w-auto rounded-md" />
-          </a>
-
-          {/* Center: Nav Links */}
-          <div className="hidden md:flex items-center gap-6 text-sm text-slate-700 font-medium ml-auto mr-6">
-            {NAV_LINKS.map((link) => {
-              const commonClasses =
-                "relative group transition-colors duration-300 hover:text-rose-600";
-              const underlineClasses =
-                "absolute left-0 -bottom-1 w-full h-0.5 bg-rose-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 rounded";
-
-              if (link.id === "shop") {
-                return (
-                  <Link key={link.id} to="/shop" className={commonClasses}>
-                    {link.label}
-                    <span className={underlineClasses}></span>
-                  </Link>
-                );
-              }
-              return (
-                <a key={link.id} href={`#${link.id}`} className={commonClasses}>
-                  {link.label}
-                  <span className={underlineClasses}></span>
-                </a>
-              );
-            })}
-          </div>
-
-          {/* Right: Cart + Mobile Toggle */}
-          <div className="flex items-center gap-3">
-            {/* Mobile Menu Toggle */}
-            <button
-              onClick={() => setMenuOpen((m) => !m)}
-              className="md:hidden p-2 rounded-md"
-              aria-label="open menu"
-            >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-
-            {/* Cart Button */}
-            <button
-              className="relative p-2 rounded-lg border flex items-center gap-2 hover:bg-rose-50 transition"
-              aria-label="cart"
-              onClick={() => setIsCartOpen(true)}
-            >
-              <ShoppingCart size={18} />
-              <span className="sr-only">Cart</span>
-              {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">
-                  {cartCount}
-                </span>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Nav */}
-        <AnimatePresence>
-          {menuOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="md:hidden bg-white border-t overflow-hidden"
-            >
-              <div className="px-6 py-4 flex flex-col gap-3">
-                {NAV_LINKS.map((link) =>
-                  link.id === "menu" ? (
-                    <Link
-                      key={link.id}
-                      to="/shop"
-                      className="py-2 transition-colors hover:text-rose-600"
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      {link.label}
-                    </Link>
-                  ) : (
-                    <a
-                      key={link.id}
-                      href={`/${link.id}`}
-                      className="py-2 transition-colors hover:text-rose-600"
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      {link.label}
-                    </a>
-                  )
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </nav>
-
       {/* MAIN CONTENT */}
       <main>
         <HeroSection />
+        <AboutSection selectedType={selectedType} setSelectedType={setSelectedType} />
         <div className="max-w-7xl mx-auto px-6 pb-16">
-          <AboutSection selectedType={selectedType} setSelectedType={setSelectedType} />
           <ProductsSection
             products={products}
             wishList={wishList}

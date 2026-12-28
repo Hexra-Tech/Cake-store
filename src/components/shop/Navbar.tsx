@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { ShoppingCart, Menu, X } from "lucide-react";
 import { NAV_LINKS } from "@/types/navs";
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { useCart } from "@/hooks/useCart";
 
 export const Navbar: React.FC = () => {

@@ -1,6 +1,6 @@
 // src/components/menu/CakeCustomizer.tsx
 import React, { useState, useMemo, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { X, Check } from "lucide-react";
 import {
   flavorPrices,
