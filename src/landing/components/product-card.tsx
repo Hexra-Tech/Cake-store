@@ -1,6 +1,6 @@
 // src/components/landing/components/product-card.tsx
 import { Heart, ShoppingCart } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import {toast} from "sonner";
 import type { Product } from "@/api/index";
 

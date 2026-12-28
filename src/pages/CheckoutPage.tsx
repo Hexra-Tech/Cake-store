@@ -1,6 +1,6 @@
 // src/pages/CheckoutPage.tsx
 import React, { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import axios from "axios";
 
 import { useCart } from "@/hooks/useCart";

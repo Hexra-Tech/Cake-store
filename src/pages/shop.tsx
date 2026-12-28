@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { ShoppingCart, X, Menu } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 

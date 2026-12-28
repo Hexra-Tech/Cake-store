@@ -8,11 +8,11 @@ import VitePluginSitemap from "vite-plugin-sitemap"; // ✅ default import
 
 export default defineConfig({
   plugins: [
-    react(),
     tanstackRouter({
       target: "react",
       autoCodeSplitting: true,
     }),
+    react(),
     VitePluginSitemap({
       hostname: "https://ɛvivibakery.com", // your live domain
       outDir: "dist",
