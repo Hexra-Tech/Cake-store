@@ -17,7 +17,7 @@ export function HeroNav() {
   return (
     <>
       <header className="fixed inset-x-[2.5%] top-[2.5%] z-[49] flex h-[72px] items-center justify-between max-md:inset-x-[4%] max-md:top-[2.2%] max-md:h-[62px]">
-        <nav className="hidden items-center gap-[clamp(18px,2vw,30px)] rounded-full border border-white/70 bg-[#f0ede5]/65 px-[22px] py-[11px] shadow-[0_8px_24px_rgba(47,39,28,0.05)] backdrop-blur-xl md:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-[clamp(18px,2vw,30px)] rounded-full border border-white/70 bg-[#fdf0f4]/70 px-[22px] py-[11px] shadow-[0_8px_24px_rgba(47,39,28,0.05)] backdrop-blur-xl md:flex" aria-label="Main navigation">
           <button
             className="text-[13px] font-medium text-[#191817] transition hover:text-[#df2862]"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -45,7 +45,7 @@ export function HeroNav() {
         </nav>
 
         <button
-          className="flex size-11 items-center justify-center gap-2 rounded-full border border-white/70 bg-white/45 text-sm text-[#191817] backdrop-blur-md md:hidden"
+          className="flex size-11 items-center justify-center gap-2 rounded-full border border-white/70 bg-[#fdf0f4]/70 text-sm text-[#191817] backdrop-blur-md md:hidden"
           onClick={() => setMobileMenuOpen((open) => !open)}
           aria-expanded={mobileMenuOpen}
           aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
@@ -66,7 +66,7 @@ export function HeroNav() {
         </button>
 
         <button
-          className="relative grid size-11 place-items-center rounded-full border border-white/70 bg-[#f0ede5]/65 text-[#191817] shadow-[0_8px_24px_rgba(47,39,28,0.05)] backdrop-blur-xl transition hover:bg-white/85"
+          className="relative grid size-11 place-items-center rounded-full border border-white/70 bg-[#fdf0f4]/70 text-[#191817] shadow-[0_8px_24px_rgba(47,39,28,0.05)] backdrop-blur-xl transition hover:bg-white/85"
           onClick={() => navigate("/checkout")}
           aria-label={`View cart, ${cartCount} items`}
         >

@@ -27,9 +27,15 @@ export const FaqSection: React.FC = () => {
   return (
     <section
       id="faq"
-      className="relative w-full bg-[#fdf0f4] px-6 py-16 sm:px-10 lg:px-16 lg:py-24"
+      className="relative min-h-screen flex items-center w-full overflow-hidden bg-white px-6 py-16 sm:px-10 lg:px-16 lg:py-24"
     >
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
+      {/* Organic Pink & White Background Accents */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute inset-0 opacity-35 [background-image:radial-gradient(rgba(150,107,118,0.16)_0.7px,transparent_0.7px)] [background-size:24px_24px]" />
+        <div className="absolute -left-24 -bottom-24 h-96 w-96 rounded-full bg-[#fdf0f4] blur-2xl" />
+        <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#fad4e0]/50 blur-2xl" />
+      </div>
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
         {/* Left Editorial Header */}
         <div className="lg:col-span-5 flex flex-col justify-start">
           <span className="font-serif italic text-lg text-[#e61e5b]">

@@ -49,8 +49,9 @@ export const AboutSection: React.FC<{
     >
       {/* Organic Pink & White Background Accents */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -left-24 -top-24 h-[560px] w-[62%] rounded-[48%_52%_65%_35%/40%_55%_45%_60%] bg-[#fad4e0]/80" />
-        <div className="absolute -right-20 -bottom-24 h-[440px] w-[52%] rounded-[55%_45%_35%_65%/50%_40%_60%_50%] bg-white/70" />
+        <div className="absolute inset-0 opacity-35 [background-image:radial-gradient(rgba(150,107,118,0.16)_0.7px,transparent_0.7px)] [background-size:24px_24px]" />
+        <div className="absolute -left-24 -top-24 h-[380px] w-[85%] sm:h-[560px] sm:w-[62%] rounded-[48%_52%_65%_35%/40%_55%_45%_60%] bg-[#fad4e0]/80" />
+        <div className="absolute -right-20 -bottom-24 h-[320px] w-[80%] sm:h-[440px] sm:w-[52%] rounded-[55%_45%_35%_65%/50%_40%_60%_50%] bg-white/70" />
       </div>
 
       {/* Main About Split Layout */}
@@ -123,6 +124,8 @@ export const AboutSection: React.FC<{
                     <img
                       src={cat.image}
                       alt={cat.label}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full rounded-full object-cover"
                     />
                   </div>
