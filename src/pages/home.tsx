@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { NAV_LINKS } from "../types/navs";
 import type { Product } from "@/api/index";
 import { HeroSection } from "../landing/components/hero";
+import { HeroNav } from "../landing/components/hero-nav";
 import { ProductsSection } from "../landing/components/product-section";
 import { AboutSection } from "../landing/components/about";
 import { ContactSection } from "../landing/components/contact";
@@ -124,6 +125,7 @@ export default function CakeShop(): JSX.Element {
 
       {/* MAIN CONTENT */}
       <main>
+        <HeroNav />
         <HeroSection />
         <AboutSection selectedType={selectedType} setSelectedType={setSelectedType} />
         <div className="max-w-7xl mx-auto px-6 pb-16">

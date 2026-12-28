@@ -1,7 +1,15 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { TYPE_GALLERY } from "../../types/data/gallery";
+import { AnimatePresence, motion } from "motion/react";
+const ABOUT_IMAGES = [
+  "/about1.png",
+  "/about2.png",
+  "/about3.png",
+  "/about4.png",
+  "/about5.png",
+  "/about6.png",
+];
 
 const CATEGORY_CARDS = [
   { key: "tarts", label: "Tarts", image: "/bg1.jpg" },
@@ -16,53 +24,33 @@ export const AboutSection: React.FC<{
 }> = ({ selectedType, setSelectedType }) => {
   const navigate = useNavigate();
   const [imageIndex, setImageIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
 
-  const images =
-    selectedType && TYPE_GALLERY[selectedType]?.length
-      ? TYPE_GALLERY[selectedType]
-      : Object.values(TYPE_GALLERY).flat();
-
-  const currentImage = images[imageIndex % images.length] || "/webhero.jpeg";
+  const prevIndex = (imageIndex - 1 + ABOUT_IMAGES.length) % ABOUT_IMAGES.length;
+  const nextIndex = (imageIndex + 1) % ABOUT_IMAGES.length;
+  const currentImage = ABOUT_IMAGES[imageIndex];
+  const prevImage = ABOUT_IMAGES[prevIndex];
+  const nextImage = ABOUT_IMAGES[nextIndex];
 
   const handlePrev = () => {
-    setImageIndex((prev) => (prev - 1 + images.length) % images.length);
+    setDirection(-1);
+    setImageIndex(prevIndex);
   };
 
   const handleNext = () => {
-    setImageIndex((prev) => (prev + 1) % images.length);
+    setDirection(1);
+    setImageIndex(nextIndex);
   };
 
   return (
     <section
       id="about"
-      className="relative z-10 min-h-screen scroll-mt-20 flex items-center overflow-hidden bg-[#fbeae4]"
+      className="relative z-10 min-h-screen scroll-mt-20 flex items-center overflow-hidden bg-[#fdf0f4]"
     >
-      {/* Organic Deepened Blush & Gold Background Accents */}
+      {/* Organic Pink & White Background Accents */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -left-24 -top-24 h-[560px] w-[62%] rounded-[48%_52%_65%_35%/40%_55%_45%_60%] bg-[#f7cfc4]/85" />
-        <div className="absolute -right-20 -bottom-24 h-[440px] w-[52%] rounded-[55%_45%_35%_65%/50%_40%_60%_50%] bg-[#f7cfc4]/65" />
-        <svg
-          className="absolute inset-0 h-full w-full opacity-75"
-          viewBox="0 0 1200 680"
-          fill="none"
-          preserveAspectRatio="none"
-        >
-          <path
-            d="M580,-20 C670,140 530,360 660,520 C720,600 620,670 520,700"
-            stroke="#c59650"
-            strokeWidth="2"
-          />
-          <path
-            d="M-30,110 C120,90 210,40 280,-20"
-            stroke="#c59650"
-            strokeWidth="2"
-          />
-          <path
-            d="M950,240 C1050,170 1160,160 1240,190"
-            stroke="#c59650"
-            strokeWidth="2"
-          />
-        </svg>
+        <div className="absolute -left-24 -top-24 h-[560px] w-[62%] rounded-[48%_52%_65%_35%/40%_55%_45%_60%] bg-[#fad4e0]/80" />
+        <div className="absolute -right-20 -bottom-24 h-[440px] w-[52%] rounded-[55%_45%_35%_65%/50%_40%_60%_50%] bg-white/70" />
       </div>
 
       {/* Main About Split Layout */}
@@ -70,10 +58,10 @@ export const AboutSection: React.FC<{
         {/* Left Content */}
         <div className="lg:col-span-7 flex flex-col items-start">
           {/* Script Eyebrow */}
-          <div className="flex items-center gap-2 text-[#b68945] font-serif italic text-lg sm:text-xl">
+          <div className="flex items-center gap-2 text-[#e61e5b] font-serif italic text-lg sm:text-xl">
             <span>Our Story</span>
             <svg
-              className="h-5 w-8 text-[#c79d5b]"
+              className="h-5 w-8 text-[#e61e5b]"
               viewBox="0 0 40 20"
               fill="none"
               stroke="currentColor"
@@ -104,17 +92,11 @@ export const AboutSection: React.FC<{
             birthday creations, every slice is a promise of a beautiful memory.
           </p>
 
-          {/* CTA Buttons */}
+          {/* CTA Button */}
           <div className="mt-6 flex flex-wrap items-center gap-3.5">
             <button
               onClick={() => navigate("/shop")}
-              className="rounded-full bg-[#c59b52] px-7 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-[#b38940]"
-            >
-              Order Custom Cake
-            </button>
-            <button
-              onClick={() => navigate("/shop")}
-              className="rounded-full border border-[#c59b52] bg-white/60 px-7 py-3 text-sm font-medium text-[#3d312a] backdrop-blur-sm transition hover:bg-white"
+              className="rounded-full border border-[#e61e5b] bg-white px-7 py-3 text-sm font-medium text-[#e61e5b] shadow-sm transition hover:bg-[#e61e5b] hover:text-white"
             >
               Explore Menu
             </button>
@@ -135,7 +117,7 @@ export const AboutSection: React.FC<{
                 >
                   <div
                     className={`h-16 w-16 sm:h-20 sm:w-20 overflow-hidden rounded-full bg-white p-1 shadow-md ring-2 transition duration-300 group-hover:scale-105 ${
-                      isActive ? "ring-[#c59b52]" : "ring-white/90"
+                      isActive ? "ring-[#e61e5b]" : "ring-white/90"
                     }`}
                   >
                     <img
@@ -146,7 +128,7 @@ export const AboutSection: React.FC<{
                   </div>
                   <span
                     className={`text-xs sm:text-sm font-medium transition ${
-                      isActive ? "text-[#b38940] font-semibold" : "text-[#3d312a]"
+                      isActive ? "text-[#e61e5b] font-semibold" : "text-[#3d312a]"
                     }`}
                   >
                     {cat.label}
@@ -157,29 +139,70 @@ export const AboutSection: React.FC<{
           </div>
         </div>
 
-        {/* Right Showcase Image (No Background) with Arrows */}
-        <div className="lg:col-span-5 relative flex items-center justify-center">
-          <button
-            onClick={handlePrev}
-            aria-label="Previous cake image"
-            className="absolute left-2 sm:left-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white/80 text-[#2d2420] shadow-md backdrop-blur-sm transition hover:bg-white hover:scale-105"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
+        {/* Right Showcase Circular Carousel (No Background) with Pink & White Controls */}
+        <div className="lg:col-span-5 relative flex flex-col items-center justify-center py-6">
+          <div className="relative flex w-full max-w-md items-center justify-center">
+            {/* Left-bottom small preview */}
+            <button
+              onClick={handlePrev}
+              aria-label="Previous cake"
+              className="absolute left-0 bottom-4 z-10 h-20 w-20 sm:h-24 sm:w-24 overflow-hidden rounded-full border-2 border-white bg-white/40 shadow-md transition duration-300 hover:scale-105 hover:border-[#e61e5b]"
+            >
+              <img
+                src={prevImage}
+                alt="Previous cake"
+                className="h-full w-full object-contain p-1"
+              />
+            </button>
 
-          <img
-            src={currentImage}
-            alt="Ɛvivi Bakery artisanal cake"
-            className="h-[340px] sm:h-[440px] lg:h-[500px] w-full max-w-md object-contain"
-          />
+            {/* Center Main Image with Fixed Uniform Size & Circular Arc Motion */}
+            <div className="relative h-[360px] w-[320px] sm:h-[440px] sm:w-[400px] lg:h-[500px] lg:w-[460px] flex items-center justify-center overflow-hidden">
+              <AnimatePresence mode="popLayout" custom={direction}>
+                <motion.img
+                  key={currentImage}
+                  src={currentImage}
+                  alt="Ɛvivi Bakery artisanal cake"
+                  custom={direction}
+                  initial={{ opacity: 0, x: direction * 90, y: 30, scale: 0.85, rotate: direction * 6 }}
+                  animate={{ opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
+                  exit={{ opacity: 0, x: direction * -90, y: 30, scale: 0.85, rotate: direction * -6 }}
+                  transition={{ duration: 0.45, ease: "easeInOut" }}
+                  className="h-full w-full object-contain"
+                />
+              </AnimatePresence>
+            </div>
 
-          <button
-            onClick={handleNext}
-            aria-label="Next cake image"
-            className="absolute right-2 sm:right-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white/80 text-[#2d2420] shadow-md backdrop-blur-sm transition hover:bg-white hover:scale-105"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
+            {/* Right-bottom small preview */}
+            <button
+              onClick={handleNext}
+              aria-label="Next cake"
+              className="absolute right-0 bottom-4 z-10 h-20 w-20 sm:h-24 sm:w-24 overflow-hidden rounded-full border-2 border-white bg-white/40 shadow-md transition duration-300 hover:scale-105 hover:border-[#e61e5b]"
+            >
+              <img
+                src={nextImage}
+                alt="Next cake"
+                className="h-full w-full object-contain p-1"
+              />
+            </button>
+          </div>
+
+          {/* Pink & White Navigation Arrows */}
+          <div className="mt-4 flex items-center gap-4">
+            <button
+              onClick={handlePrev}
+              aria-label="Previous cake image"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#e61e5b] shadow-md ring-1 ring-[#e61e5b]/20 transition hover:bg-[#e61e5b] hover:text-white hover:scale-105"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button
+              onClick={handleNext}
+              aria-label="Next cake image"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e61e5b] text-white shadow-md transition hover:bg-[#cf174f] hover:scale-105"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
         </div>
       </div>
     </section>

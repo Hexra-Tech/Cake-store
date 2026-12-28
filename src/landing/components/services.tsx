@@ -1,115 +1,176 @@
-import { Cake, Coffee, Truck, Heart, ShoppingCart, Sparkles } from "lucide-react";
-import { motion} from "motion/react";
-import type { Variants } from "motion/react";
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  ArrowUpRight,
+  Cake,
+  Coffee,
+  Heart,
+  ShoppingCart,
+  Sparkles,
+  Truck,
+} from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 
-const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      delay: i * 0.15,
-      duration: 0.6,
-      ease: [0.25, 0.1, 0.25, 1], // cubic-bezier equivalent of "ease"
-    },
-  }),
-};
+const SERVICES_LIST = [
+  {
+    id: "custom-cakes",
+    tag: "01 / BESPOKE",
+    title: "Custom Cakes",
+    desc: "From birthdays to weddings, we design cakes to match your style, theme, and flavors.",
+    image: "/customxake.png",
+    icon: Cake,
+    cta: "Design Your Cake",
+  },
+  {
+    id: "breakfast",
+    tag: "02 / DAILY",
+    title: "Breakfast & Brunch",
+    desc: "Freshly baked pastries, cookies, and cupcakes paired with coffee, tea, or hot chocolate.",
+    image: "/breakfast.png",
+    icon: Coffee,
+    cta: "Explore Pastries",
+  },
+  {
+    id: "catering",
+    tag: "03 / EVENTS",
+    title: "Catering & Delivery",
+    desc: "We cater for birthdays, office events, and parties with doorstep delivery available.",
+    image: "/delivery.png",
+    icon: Truck,
+    cta: "Book Catering",
+  },
+  {
+    id: "wishlist",
+    tag: "04 / SAVE",
+    title: "Wishlist",
+    desc: "Save cakes you love and come back later to order or share with friends.",
+    image: "/whistlist.png",
+    icon: Heart,
+    cta: "Browse Cakes",
+  },
+  {
+    id: "order-process",
+    tag: "05 / SIMPLE",
+    title: "Order Process",
+    desc: "1. Add cake to cart. 2. Proceed to checkout and fill in your details. 3. Place your order and make payment.",
+    image: "/order.png",
+    icon: ShoppingCart,
+    cta: "Start Ordering",
+  },
+  {
+    id: "special-requests",
+    tag: "06 / DREAM",
+    title: "Special Requests",
+    desc: "Share your dream design or flavors, and we’ll create a one-of-a-kind cake just for you.",
+    image: "/custom.png",
+    icon: Sparkles,
+    cta: "Request Custom",
+  },
+];
 
 export const ServicesSection: React.FC = () => {
-  const services = [
-    {
-      icon: <Cake className="w-6 h-6 text-rose-600" />,
-      title: "Custom Cakes",
-      desc: "From birthdays to weddings, we design cakes to match your style, theme, and flavors.",
-    },
-    {
-      icon: <Coffee className="w-6 h-6 text-rose-600" />,
-      title: "Breakfast & Brunch",
-      desc: "Freshly baked pastries, cookies, and cupcakes paired with coffee, tea, or hot chocolate.",
-    },
-    {
-      icon: <Truck className="w-6 h-6 text-rose-600" />,
-      title: "Catering & Delivery",
-      desc: "We cater for birthdays, office events, and parties with doorstep delivery available.",
-    },
-  ];
-
-  const process = [
-    {
-      icon: <Heart className="w-6 h-6 text-rose-600" />,
-      title: "Wishlist",
-      desc: "Save cakes you love and come back later to order or share with friends.",
-    },
-    {
-      icon: <ShoppingCart className="w-6 h-6 text-rose-600" />,
-      title: "Order Process",
-      desc: (
-        <ol className="text-sm text-slate-600 mt-2 list-decimal list-inside space-y-1">
-          <li>Add cake to cart.</li>
-          <li>Proceed to checkout and fill in your details.</li>
-          <li>Place your order and make payment.</li>
-        </ol>
-      ),
-    },
-    {
-      icon: <Sparkles className="w-6 h-6 text-rose-600" />,
-      title: "Special Requests",
-      desc: "Share your dream design or flavors, and we’ll create a one-of-a-kind cake just for you.",
-    },
-  ];
+  const [activeIndex, setActiveIndex] = useState(0);
+  const navigate = useNavigate();
+  const active = SERVICES_LIST[activeIndex];
 
   return (
     <section
       id="services"
-      className="mt-16 px-6 sm:px-10 lg:px-20 py-16  bg-gradient-to-b from-rose-50 to-white rounded-[2rem] shadow-xl "
+      className="relative min-h-screen flex items-center overflow-hidden bg-[#fdf0f4] px-6 py-12 sm:px-10 lg:px-14 lg:py-16"
     >
-      {/* Heading */}
-      <h3 className="text-3xl sm:text-4xl font-serif  text-black mb-30 text-center pb-8">
-        Our Sweet Services <span className="text-center">🍰</span>
-      </h3>
-
-      {/* Services */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-14">
-        {services.map((s, i) => (
-          <motion.div
-            key={i}
-            className="bg-white p-6 rounded-2xl shadow-md hover:shadow-xl transition-all duration-300"
-            variants={cardVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            custom={i}
-          >
-            <div className="p-3 bg-rose-100 rounded-xl w-fit mb-4">{s.icon}</div>
-            <h4 className="text-lg font-semibold">{s.title}</h4>
-            <p className="text-sm text-slate-600 mt-2">{s.desc}</p>
-          </motion.div>
-        ))}
+      {/* Subtle organic pink & white accents */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#fad4e0]/70 blur-2xl" />
+        <div className="absolute -left-20 -bottom-20 h-80 w-80 rounded-full bg-white/80 blur-2xl" />
       </div>
 
-      {/* Procedure */}
-      <h4 className="text-2xl font-semibold font-sans text-center text-black mb-8">How It Works 💡</h4>
+      <div className="relative z-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        {/* Left: Interactive Service Selector */}
+        <div className="lg:col-span-6 flex flex-col gap-6">
+          <div>
+            <span className="font-serif italic text-lg text-[#e61e5b]">
+              Our Sweet Services
+            </span>
+            <h3 className="mt-1 font-serif text-3xl sm:text-4xl font-bold uppercase tracking-tight text-[#18181b]">
+              Crafted For Every Occasion
+            </h3>
+          </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {process.map((p, i) => (
-          <motion.div
-            key={i}
-            className="bg-white p-6 rounded-2xl shadow-md hover:shadow-xl transition-all duration-300"
-            variants={cardVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            custom={i + services.length}
-          >
-            <div className="p-3 bg-rose-100 rounded-xl w-fit mb-4">{p.icon}</div>
-            <h4 className="text-lg font-semibold">{p.title}</h4>
-            {typeof p.desc === "string" ? (
-              <p className="text-sm text-slate-600 mt-2">{p.desc}</p>
-            ) : (
-              p.desc
-            )}
-          </motion.div>
-        ))}
+          <div className="flex flex-col divide-y divide-[#e61e5b]/15">
+            {SERVICES_LIST.map((service, idx) => {
+              const Icon = service.icon;
+              const isActive = idx === activeIndex;
+              return (
+                <button
+                  key={service.id}
+                  onClick={() => setActiveIndex(idx)}
+                  className={`group flex items-center justify-between py-3.5 text-left transition ${
+                    isActive ? "text-[#e61e5b]" : "text-[#3f3f46] hover:text-[#18181b]"
+                  }`}
+                >
+                  <div className="flex items-center gap-3.5">
+                    <span className="text-[11px] font-mono opacity-60">
+                      {service.tag.split(" / ")[0]}
+                    </span>
+                    <Icon
+                      className={`h-4 w-4 transition ${
+                        isActive ? "text-[#e61e5b]" : "text-[#71717a] group-hover:text-[#18181b]"
+                      }`}
+                    />
+                    <span className="text-base sm:text-lg font-semibold tracking-tight">
+                      {service.title}
+                    </span>
+                  </div>
+                  <ArrowUpRight
+                    className={`h-4 w-4 transition-transform ${
+                      isActive ? "translate-x-0.5 -translate-y-0.5 text-[#e61e5b]" : "opacity-40"
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right: Active Service Spotlight */}
+        <div className="lg:col-span-6 flex flex-col items-center justify-center">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={active.id}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -16 }}
+              transition={{ duration: 0.3 }}
+              className="flex w-full max-w-md flex-col items-center text-center"
+            >
+              <div className="h-64 w-64 sm:h-80 sm:w-80 flex items-center justify-center">
+                <img
+                  src={active.image}
+                  alt={active.title}
+                  className="h-full w-full object-contain drop-shadow-md"
+                />
+              </div>
+
+              <span className="mt-2 text-xs font-semibold tracking-widest text-[#e61e5b] uppercase">
+                {active.tag}
+              </span>
+              <h4 className="mt-1 font-serif text-2xl sm:text-3xl font-bold text-[#18181b]">
+                {active.title}
+              </h4>
+              <p className="mt-2.5 text-sm leading-relaxed text-[#4a3f3a]">
+                {active.desc}
+              </p>
+
+              <button
+                onClick={() => navigate("/shop")}
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#e61e5b] px-7 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-[#cf174f]"
+              >
+                <span>{active.cta}</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </button>
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
     </section>
   );
