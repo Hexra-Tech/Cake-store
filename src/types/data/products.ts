@@ -36,4 +36,18 @@ export const SAMPLE_PRODUCTS: Product[] = [
     image: "https://i.pinimg.com/736x/2e/9b/1e/2e9b1e75f546b99bb29c4564e4ca9f8a.jpg",
     description: "Moist red velvet crumb with cream cheese swirl.",
   },
+  {
+    _id: "c5",
+    name: "Artisanal Berry Tier",
+    price: 280,
+    image: "/about1.png",
+    description: "Three-tier vanilla buttercream cake topped with fresh figs and berries.",
+  },
+  {
+    _id: "c6",
+    name: "Golden Caramel Drip",
+    price: 210,
+    image: "/about2.png",
+    description: "Rich caramel-dripped sponge with toasted nuts and whipped cream.",
+  },
 ];

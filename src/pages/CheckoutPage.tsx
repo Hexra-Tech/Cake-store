@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import axios from "axios";
 
 import { useCart } from "@/hooks/useCart";
+import { LandingNavbar } from "@/landing/components/navbar";
 import type { CartItem } from "@/contexts/CartContext";
 
 import {
@@ -175,6 +176,9 @@ export const CheckoutPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white font-sans">
+      <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-8 sm:pt-6 lg:px-12">
+        <LandingNavbar />
+      </div>
       <div className="max-w-7xl mx-auto px-4 py-12 md:flex md:gap-10">
         {/* LEFT SECTION */}
         <div className="md:w-2/3 space-y-8">

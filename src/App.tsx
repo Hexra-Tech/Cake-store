@@ -8,6 +8,7 @@ import { Toaster } from "./components/ui/sonner";
 // Frontend pages
 import Home from "./pages/home";
 import { MenuPage } from "./pages/shop";
+import { ProductDetailsPage } from "./pages/ProductDetailsPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
 import PaymentSuccess from "./pages/PaymentSuccess";
 
@@ -62,6 +63,7 @@ function App() {
 
             {/* Customer Site */}
             <Route path="/shop" element={<MenuPage />} />
+            <Route path="/product/:id" element={<ProductDetailsPage />} />
             <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/payment-success" element={<PaymentSuccess />} />
 

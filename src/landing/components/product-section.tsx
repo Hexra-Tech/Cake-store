@@ -48,16 +48,16 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
   return (
     <section
       id="products"
-      className="relative isolate mt-12 overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#fffaf7_0%,#fdf0f4_55%,#fff7f2_100%)] px-4 py-10 sm:px-8 sm:py-12"
+      className="relative isolate min-h-screen w-full flex flex-col justify-center overflow-hidden bg-[linear-gradient(135deg,#fffaf7_0%,#fdf0f4_55%,#fff7f2_100%)] px-6 py-14 sm:px-10 lg:px-16"
     >
-      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -left-20 -top-28 h-72 w-72 rounded-full bg-[#fad4e0]/55 blur-3xl" />
         <div className="absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-[#f5dfc8]/45 blur-3xl" />
         <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(150,107,118,0.18)_0.7px,transparent_0.7px)] [background-size:22px_22px]" />
       </div>
       <div className="relative z-10">
         <h2 className="mb-6 text-center font-serif text-3xl font-semibold text-slate-800">Today's Treats</h2>
-        <div className="grid grid-cols-2 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mx-auto max-w-7xl grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
           {dailyProducts.map((p) => (
             <ProductCard
               key={p._id}
