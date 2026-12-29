@@ -1,24 +1,43 @@
 import { useNavigate } from "react-router-dom";
 import { ArrowUpRight, Globe, Instagram } from "lucide-react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { useRef } from "react";
 
 export function HeroSection() {
   const navigate = useNavigate();
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const cakeOffset = useTransform(scrollYProgress, [0, 1], [0, 132]);
+  const gridOffset = useTransform(scrollYProgress, [0, 1], [0, -54]);
+  const cardOffset = useTransform(scrollYProgress, [0, 1], [0, -42]);
+  const wordOffset = useTransform(scrollYProgress, [0, 1], [0, 24]);
 
   return (
-    <section className="relative isolate h-screen h-[100svh] w-full overflow-hidden bg-[#f0ede5] text-[#191817]">
-      <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(255,255,255,0.28),transparent_58%),linear-gradient(120deg,#f1eee6,#eae6de)]" />
-      <div className="absolute inset-x-0 bottom-[7%] top-[18%] z-0 bg-[linear-gradient(rgba(169,158,139,0.14)_1px,transparent_1px),linear-gradient(90deg,rgba(169,158,139,0.14)_1px,transparent_1px)] bg-[length:88px_78px] [mask-image:radial-gradient(ellipse_at_center,#000_20%,transparent_82%)] max-md:inset-x-0 max-md:bottom-[12%] max-md:top-[20%] max-md:bg-[length:76px_72px]" />
+    <section ref={heroRef} className="relative isolate h-screen h-[100svh] w-full overflow-hidden bg-[#fdf0f4] text-[#191817]">
+      <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(255,255,255,0.42),transparent_58%),linear-gradient(120deg,#fdf0f4,#f8eaf0)]" />
+      <motion.div
+        className="absolute inset-x-0 bottom-[7%] top-[18%] z-0 bg-[linear-gradient(rgba(169,158,139,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(169,158,139,0.12)_1px,transparent_1px)] bg-[length:88px_78px] [mask-image:radial-gradient(ellipse_at_center,#000_20%,transparent_82%)] max-md:inset-x-0 max-md:bottom-[12%] max-md:top-[20%] max-md:bg-[length:76px_72px]"
+        style={{ y: gridOffset }}
+      />
 
-      <picture className="absolute left-1/2 top-0 z-[1] block h-full w-[88%] -translate-x-1/2 max-md:bottom-[17%] max-md:top-auto max-md:h-[72%] max-md:w-full">
-        <source media="(max-width: 767px)" srcSet="/mobilehero.png" />
-        <img
-          src="/webhero.png"
-          alt=""
-          className="h-full w-full origin-top scale-y-[1.03] object-contain object-top max-md:scale-y-100 max-md:object-bottom"
-        />
-      </picture>
+      <motion.div
+        className="absolute left-[6%] top-0 z-[1] h-full w-[88%] max-md:bottom-[17%] max-md:left-0 max-md:top-auto max-md:h-[72%] max-md:w-full"
+        style={{ y: cakeOffset }}
+      >
+        <picture className="block h-full w-full">
+          <source media="(max-width: 767px)" srcSet="/mobilehero.png" />
+          <img
+            src="/webhero.png"
+            alt=""
+            className="h-full w-full origin-top scale-y-[1.03] object-contain object-top max-md:scale-y-100 max-md:object-bottom"
+          />
+        </picture>
+      </motion.div>
 
-      <div className="absolute left-[2.7%] top-[17%] z-[3] w-[38%] max-md:left-[4%] max-md:top-[11.5%] max-md:w-[78%] max-md:before:absolute max-md:before:-inset-x-[4%] max-md:before:-top-[4%] max-md:before:-bottom-[42%] max-md:before:-z-10 max-md:before:bg-[linear-gradient(90deg,rgba(241,238,230,0.98)_0%,rgba(241,238,230,0.96)_82%,rgba(241,238,230,0)_100%)] max-md:before:content-['']">
+      <div className="absolute left-[2.7%] top-[17%] z-[3] w-[38%] max-md:left-[4%] max-md:top-[11.5%] max-md:w-[78%] max-md:before:absolute max-md:before:-inset-x-[4%] max-md:before:-top-[4%] max-md:before:-bottom-[42%] max-md:before:-z-10 max-md:before:bg-[linear-gradient(90deg,rgba(253,240,244,0.98)_0%,rgba(253,240,244,0.96)_82%,rgba(253,240,244,0)_100%)] max-md:before:content-['']">
         <div className="ml-[20%] flex items-center gap-[6px] whitespace-nowrap text-[clamp(26px,3.1vw,42px)] font-light uppercase leading-none tracking-[0.025em] text-[#55514b] max-md:ml-[18%] max-md:gap-[3px] max-md:text-[clamp(25px,7.3vw,54px)]">
           <Globe className="h-[clamp(32px,3.4vw,48px)] w-[clamp(32px,3.4vw,48px)] shrink-0 stroke-[1.15] text-[#b7afa1] max-md:h-[clamp(34px,9vw,62px)] max-md:w-[clamp(34px,9vw,62px)]" aria-hidden="true" />
           <span>Artisanal</span>
@@ -32,10 +51,11 @@ export function HeroSection() {
         </h1>
       </div>
 
-      <button
+      <motion.button
         className="absolute right-[7%] top-[16%] z-[4] aspect-[1.75] w-[min(26vw,300px)] overflow-visible rounded-[18px] border-0 bg-white p-0 shadow-[0_12px_32px_rgba(50,42,32,0.16)] max-md:right-[6%] max-md:top-[27%] max-md:w-[min(34vw,150px)] max-md:rounded-[14px]"
         onClick={() => navigate("/shop")}
         aria-label="Explore our cakes"
+        style={{ y: cardOffset }}
       >
         <span className="absolute inset-0 overflow-hidden rounded-[inherit]">
           <img
@@ -47,20 +67,26 @@ export function HeroSection() {
         <span className="absolute -right-[16px] -top-[16px] grid size-[clamp(42px,5vw,58px)] place-items-center rounded-full border-4 border-[#f0ede6] bg-white text-[#191817] shadow-[0_8px_20px_rgba(50,42,32,0.12)] max-md:-right-[10px] max-md:-top-[10px] max-md:size-[clamp(36px,10vw,44px)] max-md:border-[3px]">
           <ArrowUpRight className="size-5 max-md:size-4" />
         </span>
-      </button>
+      </motion.button>
 
-      <div
-        className="pointer-events-none absolute left-[2.8%] top-[55%] z-0 origin-bottom-left scale-x-[1.38] whitespace-nowrap text-[clamp(80px,11.5vw,150px)] font-black uppercase leading-[0.78] tracking-[-0.045em] text-white drop-shadow-[0_2px_6px_rgba(84,69,48,0.08)] max-md:left-0 max-md:top-[52%] max-md:scale-x-100 max-md:text-[clamp(52px,13vw,100px)] max-md:leading-[0.82] max-md:tracking-[-0.08em] max-[500px]:text-[clamp(42px,11vw,52px)]"
+      <motion.div
+        className="pointer-events-none absolute left-[2.8%] top-[55%] z-0 max-md:left-0 max-md:top-[52%]"
         aria-hidden="true"
+        style={{ y: wordOffset }}
       >
-        Sweet
-      </div>
-      <div
-        className="pointer-events-none absolute bottom-[5%] right-[2.8%] z-[2] origin-bottom-right scale-x-[1.38] whitespace-nowrap text-[clamp(80px,11.5vw,150px)] font-black uppercase leading-[0.78] tracking-[-0.045em] text-white drop-shadow-[0_2px_6px_rgba(84,69,48,0.08)] max-md:bottom-[21%] max-md:right-[4%] max-md:scale-x-100 max-md:text-[clamp(52px,13vw,100px)] max-md:leading-[0.82] max-md:tracking-[-0.08em] max-[650px]:bottom-[19%] max-[500px]:bottom-[24%] max-[500px]:right-[14%] max-[500px]:text-[clamp(42px,11vw,52px)]"
+        <span className="block origin-bottom-left scale-x-[1.38] whitespace-nowrap text-[clamp(80px,11.5vw,150px)] font-black uppercase leading-[0.78] tracking-[-0.045em] text-white drop-shadow-[0_2px_6px_rgba(84,69,48,0.08)] max-md:scale-x-100 max-md:text-[clamp(52px,13vw,100px)] max-md:leading-[0.82] max-md:tracking-[-0.08em] max-[500px]:text-[clamp(58px,16vw,76px)]">
+          Sweet
+        </span>
+      </motion.div>
+      <motion.div
+        className="pointer-events-none absolute bottom-[5%] right-[2.8%] z-[2] max-md:bottom-[21%] max-md:right-[4%] max-[650px]:bottom-[19%] max-[500px]:bottom-[24%] max-[500px]:right-[14%]"
         aria-hidden="true"
+        style={{ y: wordOffset }}
       >
-        Bites
-      </div>
+        <span className="block origin-bottom-right scale-x-[1.38] whitespace-nowrap text-[clamp(80px,11.5vw,150px)] font-black uppercase leading-[0.78] tracking-[-0.045em] text-white drop-shadow-[0_2px_6px_rgba(84,69,48,0.08)] max-md:scale-x-100 max-md:text-[clamp(52px,13vw,100px)] max-md:leading-[0.82] max-md:tracking-[-0.08em] max-[500px]:text-[clamp(58px,16vw,76px)]">
+          Bites
+        </span>
+      </motion.div>
 
       <div className="absolute right-[2.5%] top-[42%] z-[5] flex flex-col items-center gap-[3px] rounded-full border border-white/80 bg-white/[0.72] p-[5px] backdrop-blur-md max-md:bottom-[11%] max-md:right-[4%] max-md:top-auto max-md:gap-px max-md:p-1">
         <a

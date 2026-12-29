@@ -46,26 +46,36 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
   }, [products]);
 
   return (
-    <section id="products" className="mt-12 ">
-      <h2 className="text-3xl font-serif text-center font-semibold text-slate-800 mb-6">Today's Treats</h2>
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {dailyProducts.map((p) => (
-          <ProductCard
-            key={p._id}
-            product={p}
-            isWished={!!wishList[p._id]}
-            toggleWish={toggleWish}
-            addToCart={addToCart}
-          />
-        ))}
+    <section
+      id="products"
+      className="relative isolate mt-12 overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#fffaf7_0%,#fdf0f4_55%,#fff7f2_100%)] px-4 py-10 sm:px-8 sm:py-12"
+    >
+      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
+        <div className="absolute -left-20 -top-28 h-72 w-72 rounded-full bg-[#fad4e0]/55 blur-3xl" />
+        <div className="absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-[#f5dfc8]/45 blur-3xl" />
+        <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(150,107,118,0.18)_0.7px,transparent_0.7px)] [background-size:22px_22px]" />
       </div>
-      <div className="text-center mt-8">
-        <Link
-          to="/shop"
-          className="inline-block bg-rose-500 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-rose-600 transition-colors duration-300"
-        >
-          View More Products
-        </Link>
+      <div className="relative z-10">
+        <h2 className="mb-6 text-center font-serif text-3xl font-semibold text-slate-800">Today's Treats</h2>
+        <div className="grid grid-cols-2 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {dailyProducts.map((p) => (
+            <ProductCard
+              key={p._id}
+              product={p}
+              isWished={!!wishList[p._id]}
+              toggleWish={toggleWish}
+              addToCart={addToCart}
+            />
+          ))}
+        </div>
+        <div className="mt-8 text-center">
+          <Link
+            to="/shop"
+            className="inline-block rounded-full bg-rose-500 px-8 py-3 font-semibold text-white shadow-lg transition-colors duration-300 hover:bg-rose-600"
+          >
+            View More Products
+          </Link>
+        </div>
       </div>
     </section>
   );

@@ -15,7 +15,6 @@ import { ServicesSection } from "../landing/components/services";
 import { FaqSection } from "../landing/components/fqs";
 import { motion, AnimatePresence } from "motion/react";
 import { useCart } from "@/hooks/useCart";
-import Snowfall from 'react-snowfall';
 
 export default function CakeShop(): JSX.Element {
   const { cart, addToCart, removeFromCart, cartCount } = useCart();
@@ -31,8 +30,6 @@ export default function CakeShop(): JSX.Element {
   ]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [santaAnimating, setSantaAnimating] = useState(0);
-  const [snowflakeCount, setSnowflakeCount] = useState<number>(700);
-  const [snowEnabled, setSnowEnabled] = useState<boolean>(true);
   const navigate = useNavigate();
 
   // Trigger Santa animation continuously
@@ -58,35 +55,6 @@ export default function CakeShop(): JSX.Element {
   }, []);
 
   useEffect(() => {
-    // Responsive snow: adjust count for smaller screens and respect reduced motion
-    const updateSnow = () => {
-      try {
-        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (prefersReduced) {
-          setSnowEnabled(false);
-          setSnowflakeCount(0);
-          return;
-        }
-
-        const w = window.innerWidth || document.documentElement.clientWidth || 1024;
-        if (w < 480) setSnowflakeCount(200);
-        else if (w < 768) setSnowflakeCount(450);
-        else if (w < 1024) setSnowflakeCount(450);
-        else setSnowflakeCount(700);
-
-        setSnowEnabled(true);
-      } catch (e) {
-        setSnowflakeCount(300);
-        setSnowEnabled(true);
-      }
-    };
-
-    updateSnow();
-    window.addEventListener('resize', updateSnow);
-    return () => window.removeEventListener('resize', updateSnow);
-  }, []);
-
-  useEffect(() => {
     const fetchProducts = async () => {
       try {
         const res = await fetch(`${import.meta.env.VITE_API_URL}/api/products`);
@@ -105,24 +73,6 @@ export default function CakeShop(): JSX.Element {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-rose-50 to-white text-slate-800">
-
-      {/* Snowfall Effect  there will be a roll back after xmas*/}
-      {snowEnabled && (
-        <Snowfall
-          snowflakeCount={snowflakeCount}
-          color="#ffffff"
-          style={{
-            position: 'fixed',
-            left: 0,
-            top: 0,
-            width: '100%',
-            height: '100%',
-            pointerEvents: 'none',
-            zIndex: 45,
-          }}
-        />
-      )}
-
       {/* MAIN CONTENT */}
       <main>
         <HeroNav />
@@ -135,10 +85,10 @@ export default function CakeShop(): JSX.Element {
             addToCart={addToCart}
             toggleWish={toggleWish}
           />
-          <ServicesSection />
-          <FaqSection />
-          <ContactSection rating={rating} reviews={reviews} />
         </div>
+        <ServicesSection />
+        <FaqSection />
+        <ContactSection rating={rating} reviews={reviews} />
       </main>
 
       <FooterSection />

@@ -80,6 +80,7 @@ export const ServicesSection: React.FC = () => {
     >
       {/* Subtle organic pink & white accents */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute inset-0 opacity-35 [background-image:radial-gradient(rgba(150,107,118,0.16)_0.7px,transparent_0.7px)] [background-size:24px_24px]" />
         <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#fad4e0]/70 blur-2xl" />
         <div className="absolute -left-20 -bottom-20 h-80 w-80 rounded-full bg-white/80 blur-2xl" />
       </div>
@@ -147,6 +148,8 @@ export const ServicesSection: React.FC = () => {
                 <img
                   src={active.image}
                   alt={active.title}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-contain drop-shadow-md"
                 />
               </div>
