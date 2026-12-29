@@ -1,90 +1,85 @@
-// src/components/landing/components/product-card.tsx
-import { Heart, ShoppingCart } from "lucide-react";
-import { motion } from "motion/react";
-import {toast} from "sonner";
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import { Heart, Star, ArrowUpRight } from "lucide-react";
 import type { Product } from "@/api/index";
 
-type ProductCardProps = {
+export const ProductCard: React.FC<{
   product: Product;
   isWished: boolean;
-  toggleWish: (id: string) => void;
-  addToCart: (product: Product) => void;
-};
+  onAdd: (product: Product) => void;
+  onToggleWish: (id: string) => void;
+}> = ({ product, isWished, onAdd, onToggleWish }) => {
+  const navigate = useNavigate();
 
-export const ProductCard: React.FC<ProductCardProps> = ({
-  product,
-  isWished,
-  toggleWish,
-  addToCart,
-}) => {
-  const handleAddToCart = (product: Product) => {
-    addToCart(product);
-    const cartIcon = document.getElementById('navbar-cart-icon');
-    toast("Added to cart", {
-      description: (
-        <span className="text-slate-700">{product.name} has been added to your cart.</span>),
-      position: "top-right",
-      ...(cartIcon ? { anchor: cartIcon } : {}),
-    });
-
-  };
   return (
-    <motion.article
-      key={product._id}
-      className="bg-white rounded-2xl shadow-md hover:shadow-xl transition-shadow duration-300 flex flex-col overflow-hidden group border border-rose-100"
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6 }}
-    >
-      {/* Image + Wishlist */}
-      <div className="relative w-full aspect-square overflow-hidden">
-        <motion.img
-          src={
-            product.image?.startsWith("http")
-              ? product.image
-              : `${import.meta.env.VITE_API_URL}${product.image}`
-          }
+    <div className="group flex flex-col rounded-[28px] bg-white p-2.5 shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+      {/* Top Image Box */}
+      <div
+        onClick={() => navigate(`/product/${product._id}`)}
+        className="relative h-36 sm:h-52 w-full cursor-pointer overflow-hidden rounded-[22px] bg-[#fdf0f4]"
+      >
+        <img
+          src={product.image}
           alt={product.name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          whileHover={{ scale: 1.05 }}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
         />
-        <motion.button
-          className="absolute right-3 top-3 bg-white/90 p-2 rounded-full shadow-md hover:bg-rose-100 transition"
-          onClick={() => toggleWish(product._id)}
-          aria-label="wishlist"
-          whileTap={{ scale: 0.9 }}
+
+        {/* Top-right Heart Button */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleWish(product._id);
+          }}
+          aria-label="Toggle wishlist"
+          className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm transition hover:scale-105"
         >
           <Heart
-            size={18}
-            className={isWished ? "text-rose-500 fill-rose-500" : "text-slate-600"}
+            className={`h-4 w-4 transition ${
+              isWished
+                ? "fill-[#e61e5b] text-[#e61e5b]"
+                : "text-[#71717a]"
+            }`}
           />
-        </motion.button>
-      </div>
+        </button>
 
-      {/* Content */}
-      <div className="p-3 flex-1 flex flex-col">
-  <h3 className="font-semibold text-sm sm:text-base text-slate-800 line-clamp-1">
-          {product.name}
-        </h3>
-        <p className="text-sm text-slate-500 mt-1 flex-1 line-clamp-2">
-          {product.description}
-        </p>
-
-        {/* Price + Cart */}
-        <div className="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div className="text-base font-bold text-rose-600 text-center sm:text-left">
-            GHS {product.price.toFixed(2)}
-          </div>
-          <motion.button
-            onClick={() => handleAddToCart(product)}
-            className="w-full sm:w-auto px-3 py-2 flex items-center justify-center gap-1 rounded-full bg-rose-500 text-white text-xs sm:text-sm hover:bg-rose-600 transition shadow-md"
-            whileTap={{ scale: 0.95 }}
-          >
-            <ShoppingCart size={14} /> <span className="hidden sm:inline">Add</span>
-          </motion.button>
+        {/* Bottom-left Rating Pill */}
+        <div className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#18181b] shadow-sm">
+          <span>4.9</span>
+          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
         </div>
       </div>
-    </motion.article>
+
+      {/* Bottom Content */}
+      <div className="flex flex-1 flex-col justify-between px-1.5 sm:px-2.5 pt-2.5 sm:pt-3.5 pb-1.5 sm:pb-2">
+        <div>
+          <h4
+            onClick={() => navigate(`/product/${product._id}`)}
+            className="cursor-pointer line-clamp-1 text-sm sm:text-lg font-bold tracking-tight text-[#e61e5b] hover:underline"
+          >
+            {product.name}
+          </h4>
+          <p className="mt-1 line-clamp-1 sm:line-clamp-2 text-[11px] sm:text-xs leading-relaxed text-[#52525b]">
+            {product.description}
+          </p>
+        </div>
+
+        <div className="mt-2.5 sm:mt-4 flex items-center justify-between gap-1.5 sm:gap-2">
+          <span className="text-sm sm:text-xl font-extrabold text-[#18181b] whitespace-nowrap">
+            GHS {product.price}
+          </span>
+          <button
+            type="button"
+            onClick={() => onAdd(product)}
+            className="inline-flex items-center gap-1 rounded-full bg-[#e61e5b] px-2.5 py-1.5 sm:px-4 sm:py-2 text-[10px] sm:text-xs font-semibold text-white shadow-sm transition hover:bg-[#cf174f] whitespace-nowrap"
+          >
+            <span>Order</span>
+            <ArrowUpRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+          </button>
+        </div>
+      </div>
+    </div>
   );
 };

@@ -5,6 +5,7 @@ import type { JSX } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { NAV_LINKS } from "../types/navs";
 import type { Product } from "@/api/index";
+import { SAMPLE_PRODUCTS } from "@/types/data/products";
 import { HeroSection } from "../landing/components/hero";
 import { HeroNav } from "../landing/components/hero-nav";
 import { ProductsSection } from "../landing/components/product-section";
@@ -18,7 +19,7 @@ import { useCart } from "@/hooks/useCart";
 
 export default function CakeShop(): JSX.Element {
   const { cart, addToCart, removeFromCart, cartCount } = useCart();
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<Product[]>(SAMPLE_PRODUCTS as unknown as Product[]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedType, setSelectedType] = useState<string | null>("birthday");
   const [wishList, setWishList] = useState<Record<string, boolean>>({});
@@ -59,9 +60,12 @@ export default function CakeShop(): JSX.Element {
       try {
         const res = await fetch(`${import.meta.env.VITE_API_URL}/api/products`);
         const data: Product[] = await res.json();
-        setProducts(data.filter((p) => p.isPublished));
+        const published = data.filter((p) => p.isPublished);
+        if (published.length > 0) {
+          setProducts(published);
+        }
       } catch (err) {
-        console.error("Failed to fetch products:", err);
+        console.error("Failed to fetch products, using mock data:", err);
       }
     };
     fetchProducts();
@@ -78,14 +82,12 @@ export default function CakeShop(): JSX.Element {
         <HeroNav />
         <HeroSection />
         <AboutSection selectedType={selectedType} setSelectedType={setSelectedType} />
-        <div className="max-w-7xl mx-auto px-6 pb-16">
-          <ProductsSection
-            products={products}
-            wishList={wishList}
-            addToCart={addToCart}
-            toggleWish={toggleWish}
-          />
-        </div>
+        <ProductsSection
+          products={products}
+          wishList={wishList}
+          addToCart={addToCart}
+          toggleWish={toggleWish}
+        />
         <ServicesSection />
         <FaqSection />
         <ContactSection rating={rating} reviews={reviews} />

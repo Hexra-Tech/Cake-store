@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, ShoppingCart, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { useCart } from "@/hooks/useCart";
 
 export const LandingNavbar: React.FC = () => {
   const navigate = useNavigate();
+  const { cartCount } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const scrollToSection = (id: string) => {
@@ -12,16 +14,18 @@ export const LandingNavbar: React.FC = () => {
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
+    } else {
+      navigate("/");
     }
   };
 
   return (
-    <>
-      <header className="flex items-center justify-between gap-4">
-        {/* Desktop Left Nav */}
-        <nav className="hidden md:flex items-center gap-6 text-[13px] font-medium text-[#27272a]">
+    <div className="fixed top-3 left-0 right-0 z-50 mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
+      <header className="flex items-center justify-between gap-3">
+        {/* Desktop Left Nav (Separate Pill) */}
+        <nav className="hidden md:flex items-center gap-5 rounded-full bg-white/85 px-3 py-1.5 text-[13px] font-medium text-[#27272a] shadow-sm backdrop-blur-md">
           <button
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            onClick={() => navigate("/")}
             className="rounded-full bg-[#ebe5dc]/90 px-5 py-2 text-[#18181b] shadow-sm backdrop-blur-sm transition hover:bg-white"
           >
             Home
@@ -61,35 +65,31 @@ export const LandingNavbar: React.FC = () => {
           <span>Menu</span>
         </button>
 
-        {/* Center Brand Logo */}
+        {/* Center Brand Logo (Standalone, no text, no bg) */}
         <div
           onClick={() => navigate("/")}
-          className="flex cursor-pointer items-center gap-2"
+          className="cursor-pointer"
         >
           <img
             src="/logo.png"
-            alt="Sweet Bites"
-            className="h-7 w-7 rounded-full object-cover"
+            alt="Ɛvivi Bakery"
+            className="h-9 w-auto object-contain"
           />
-          <span className="text-sm sm:text-base font-semibold tracking-tight text-[#18181b]">
-            Sweet Bites
-          </span>
-          <span className="h-2 w-2 rounded-full bg-[#e61e5b]" />
         </div>
 
-        {/* Right Auth Button */}
+        {/* Right Cart Icon */}
         <div>
           <button
-            onClick={() => navigate("/login")}
-            className="hidden md:inline-flex items-center justify-center rounded-full bg-white/95 px-6 py-2.5 text-[13px] font-medium text-[#18181b] shadow-sm backdrop-blur-sm transition hover:bg-white"
+            onClick={() => navigate("/checkout")}
+            aria-label="Cart"
+            className="relative flex items-center justify-center rounded-full bg-white/95 p-2.5 text-[#18181b] shadow-sm backdrop-blur-sm transition hover:bg-white hover:text-[#e61e5b]"
           >
-            Login / Register
-          </button>
-          <button
-            onClick={() => navigate("/login")}
-            className="inline-flex md:hidden items-center justify-center rounded-full bg-white/85 px-4 py-2 text-xs font-medium text-[#18181b] shadow-sm backdrop-blur-sm"
-          >
-            Login
+            <ShoppingCart className="h-4 w-4 sm:h-5 sm:w-5" />
+            {cartCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#e61e5b] text-[10px] font-bold text-white">
+                {cartCount}
+              </span>
+            )}
           </button>
         </div>
       </header>
@@ -107,7 +107,7 @@ export const LandingNavbar: React.FC = () => {
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
-                window.scrollTo({ top: 0, behavior: "smooth" });
+                navigate("/");
               }}
               className="text-left py-1.5 hover:text-[#e61e5b]"
             >
@@ -140,6 +140,6 @@ export const LandingNavbar: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </div>
   );
 };

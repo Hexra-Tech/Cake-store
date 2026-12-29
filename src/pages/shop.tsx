@@ -10,9 +10,11 @@ import type { CustomCakeData } from "../components/shop/CakeCustomizer";
 import { NAV_LINKS } from "../types/navs";
 import { useCart } from "../hooks/useCart";
 import { FooterSection } from "../landing/components/footer";
+import { LandingNavbar } from "../landing/components/navbar";
 
 import { fetchProducts, addFavorite, removeFavorite } from "../api";
 import type { Product } from "../api";
+import { SAMPLE_PRODUCTS } from "../types/data/products";
 
 export const MenuPage: React.FC = () => {
   const {
@@ -26,7 +28,7 @@ export const MenuPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<Product[]>(SAMPLE_PRODUCTS as unknown as Product[]);
   const [wishList, setWishList] = useState<Record<string, boolean>>({});
   const [showCustomizer, setShowCustomizer] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
@@ -41,11 +43,12 @@ export const MenuPage: React.FC = () => {
     setLoading(true);
     fetchProducts(query)
       .then((data: Product[]) => {
-        if (isMounted) setProducts(Array.isArray(data) ? data : []);
+        if (isMounted && Array.isArray(data) && data.length > 0) {
+          setProducts(data);
+        }
       })
       .catch((err) => {
-        console.error("Failed to fetch products:", err);
-        if (isMounted) setProducts([]);
+        console.error("Failed to fetch products, using mock data:", err);
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -67,14 +70,15 @@ export const MenuPage: React.FC = () => {
     }
   }, [location]);
 
-  // ✅ Wishlist toggle
+  // ✅ Wishlist toggle (optimistic)
   const toggleWish = async (product: Product) => {
     const id = product._id;
     if (!id) return;
+    const nextState = !wishList[id];
+    setWishList((w) => ({ ...w, [id]: nextState }));
     try {
-      if (!wishList[id]) {
+      if (nextState) {
         await addFavorite(id, "guest@example.com");
-        setWishList((w) => ({ ...w, [id]: true }));
       } else {
         await removeFavorite(id);
         setWishList((w) => ({ ...w, [id]: false }));
@@ -92,139 +96,9 @@ export const MenuPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-rose-50 to-white text-slate-800">
-      {/* NAV */}
-      <nav className="bg-white/60 backdrop-blur sticky top-0 z-40 border-b shadow-sm">
-        <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
-          <Link to="/">
-            <img
-              src="logo.png"
-              alt="3vivi bakery"
-              className="h-10 w-auto rounded-md"
-            />
-          </Link>
-
-          <div className="hidden md:flex items-center gap-6 text-sm text-slate-700 font-medium ml-auto mr-6">
-            {NAV_LINKS.map((link) => {
-              const commonClasses =
-                "relative group transition-colors duration-300 hover:text-rose-600";
-              const underlineClasses =
-                "absolute left-0 -bottom-1 w-full h-0.5 bg-rose-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 rounded";
-
-              if (["about", "products", "contact"].includes(link.id)) {
-                return (
-                  <Link
-                    key={link.id}
-                    to={`/#${link.id}`}
-                    className={commonClasses}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {link.label}
-                    <span className={underlineClasses}></span>
-                  </Link>
-                );
-              }
-
-              return link.path.startsWith("/") ? (
-                <Link
-                  key={link.id}
-                  to={link.path}
-                  className={commonClasses}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {link.label}
-                  <span className={underlineClasses}></span>
-                </Link>
-              ) : (
-                <a
-                  key={link.id}
-                  href={link.path}
-                  className={commonClasses}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {link.label}
-                  <span className={underlineClasses}></span>
-                </a>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setMenuOpen((m) => !m)}
-              className="md:hidden p-2 rounded-md"
-              aria-label="open menu"
-            >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-
-            <button
-              className="relative p-2 rounded-lg border flex items-center gap-2 hover:bg-rose-50 transition"
-              aria-label="cart"
-              onClick={() => setIsCartOpen(true)}
-            >
-              <ShoppingCart size={18} />
-              <span className="sr-only">Cart</span>
-              {cartCount > 0 && (
-                <span
-                  className="absolute -top-1 -right-1 bg-rose-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full"
-                  aria-live="polite"
-                >
-                  {cartCount > 99 ? "99+" : cartCount}
-                </span>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Nav */}
-        <AnimatePresence>
-          {menuOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="md:hidden bg-white border-t overflow-hidden"
-            >
-              <div className="px-6 py-4 flex flex-col gap-3">
-                {NAV_LINKS.map((link) => {
-                  if (["about", "products", "contact"].includes(link.id)) {
-                    return (
-                      <Link
-                        key={link.id}
-                        to={`/#${link.id}`}
-                        className="py-2 transition-colors hover:text-rose-600"
-                        onClick={() => setMenuOpen(false)}
-                      >
-                        {link.label}
-                      </Link>
-                    );
-                  }
-                  return link.path.startsWith("/") ? (
-                    <Link
-                      key={link.id}
-                      to={link.path}
-                      className="py-2 transition-colors hover:text-rose-600"
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      {link.label}
-                    </Link>
-                  ) : (
-                    <a
-                      key={link.id}
-                      href={link.path}
-                      className="py-2 transition-colors hover:text-rose-600"
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      {link.label}
-                    </a>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </nav>
+      <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-8 sm:pt-6 lg:px-12">
+        <LandingNavbar />
+      </div>
 
       {/* MAIN */}
       <main className="px-6 sm:px-10 lg:px-20 py-8">
