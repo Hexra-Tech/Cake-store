@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ShoppingCart, X, Menu } from "lucide-react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { CakeSlice, ShoppingCart, SlidersHorizontal, X } from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
 
 import { Filters } from "../components/shop/Filters";
 import { ProductGrid } from "../components/shop/ProductGrid";
 import { CakeCustomizer } from "../components/shop/CakeCustomizer";
 import type { CustomCakeData } from "../components/shop/CakeCustomizer";
-import { NAV_LINKS } from "../types/navs";
 import { useCart } from "../hooks/useCart";
 import { FooterSection } from "../landing/components/footer";
 import { LandingNavbar } from "../landing/components/navbar";
@@ -32,7 +31,6 @@ export const MenuPage: React.FC = () => {
   const [wishList, setWishList] = useState<Record<string, boolean>>({});
   const [showCustomizer, setShowCustomizer] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState<string>("");
@@ -121,18 +119,20 @@ export const MenuPage: React.FC = () => {
           )}
         </motion.div>
 
-        <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+        <div className="mx-auto mb-5 flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <button
             onClick={() => setShowFilters(true)}
-            className="px-6 py-3 bg-slate-100 text-slate-800 font-semibold rounded-xl shadow hover:bg-slate-200 transition"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#e61e5b]/25 bg-white px-4 py-2.5 text-sm font-semibold text-[#4a3f3a] transition hover:border-[#e61e5b] hover:bg-[#fff8fa] sm:w-auto"
           >
-            Filters
+            <SlidersHorizontal className="h-4 w-4 text-[#e61e5b]" />
+            Filter cakes
           </button>
           <button
             onClick={() => setShowCustomizer(true)}
-            className="px-6 py-3 bg-rose-500 text-white font-semibold rounded-xl shadow hover:bg-rose-700 transition"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#e61e5b] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#c9164d] sm:w-auto"
           >
-            Customize Your Cake
+            <CakeSlice className="h-4 w-4" />
+            Customize a cake
           </button>
         </div>
 

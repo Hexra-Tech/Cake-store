@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import type { FormEvent } from "react";
+import type { ChangeEvent } from "react";
 
 export type CustomerData = {
   name: string;
@@ -9,183 +9,126 @@ export type CustomerData = {
 };
 
 type CustomerFormProps = {
-  onComplete: (data: CustomerData) => void;
+  onChange: (data: CustomerData | null) => void;
   initialValues?: CustomerData;
 };
 
-export const CustomerForm: React.FC<CustomerFormProps> = ({ onComplete, initialValues }) => {
-  const [formData, setFormData] = useState<CustomerData>(
-    initialValues || {
-      name: "",
-      email: "",
-      phone: "",
-      address: "",
-    }
-  );
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
+const PHONE_REGEX = /^(?:0\d{9}|\+?[1-9]\d{7,14})$/;
 
-  const [error, setError] = useState<string | null>(null);
+export const CustomerForm: React.FC<CustomerFormProps> = ({
+  onChange,
+  initialValues,
+}) => {
+  const [formData, setFormData] = useState<CustomerData>(
+    initialValues ?? { name: "", email: "", phone: "", address: "" },
+  );
   const [emailError, setEmailError] = useState<string | null>(null);
   const [phoneError, setPhoneError] = useState<string | null>(null);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+  const isComplete =
+    formData.name.trim().length > 0 &&
+    EMAIL_REGEX.test(formData.email) &&
+    PHONE_REGEX.test(formData.phone);
 
-    if (name === "email") validateEmail(value);
-    if (name === "phone") validatePhone(value);
-  };
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target;
+    const updated = { ...formData, [name]: value };
+    setFormData(updated);
 
-  const validateEmail = (email: string) => {
-    if (!email) {
-      setEmailError("Email is required.");
-      return false;
+    if (name === "email") {
+      setEmailError(
+        value && !EMAIL_REGEX.test(value) ? "Please enter a valid email address." : null,
+      );
     }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.(com)$/i;
-    if (!emailRegex.test(email)) {
-      setEmailError("Email must be a valid address ending with .com (e.g., user@domain.com).");
-      return false;
-    }
-    setEmailError(null);
-    return true;
-  };
-
-  const validatePhone = (phone: string) => {
-    if (!phone) {
-      setPhoneError("Phone number is required.");
-      return false;
-    }
-    const phoneRegex = /^0\d{9}$/; // Starts with 0 and exactly 10 digits
-    if (!phoneRegex.test(phone)) {
-      setPhoneError("Phone must start with 0 and be 10 digits long.");
-      return false;
-    }
-    setPhoneError(null);
-    return true;
-  };
-
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-
-    if (!formData.name || !formData.email || !formData.phone || !formData.address) {
-      setError("Please fill in all required fields.");
-      return;
+    if (name === "phone") {
+      setPhoneError(
+        value && !PHONE_REGEX.test(value)
+          ? "Enter a valid phone number with country code or a 10-digit local number."
+          : null,
+      );
     }
 
-    if (!validateEmail(formData.email) || !validatePhone(formData.phone)) return;
-
-    setError(null);
-    onComplete(formData);
+    const complete =
+      updated.name.trim().length > 0 &&
+      EMAIL_REGEX.test(updated.email) &&
+      PHONE_REGEX.test(updated.phone);
+    onChange(complete ? updated : null);
   };
 
   return (
-    <form onSubmit={handleSubmit} className="border rounded-2xl p-6 bg-white shadow-sm space-y-5">
-      <h2 className="text-xl font-serif font-semibold text-slate-800 border-b pb-2">
-        Customer Information
-      </h2>
+    <div className="space-y-3">
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="relative">
+          <input
+            id="name"
+            name="name"
+            type="text"
+            autoComplete="name"
+            value={formData.name}
+            onChange={handleChange}
+            className="peer w-full rounded-xl border border-[#eadde1] bg-[#fffdfd] px-4 pb-2 pt-5 text-base text-[#18181b] placeholder-transparent transition focus:border-[#e61e5b] focus:outline-none focus:ring-2 focus:ring-[#e61e5b]/15"
+            placeholder="Full Name"
+            required
+          />
+          <label
+            htmlFor="name"
+            className="absolute left-4 top-2 text-xs text-[#71666a] transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-focus:top-2 peer-focus:text-xs peer-focus:text-[#e61e5b]"
+          >
+            Full Name <span className="text-rose-500">*</span>
+          </label>
+        </div>
 
-      {error && <p className="text-red-500 text-sm bg-red-50 p-2 rounded-lg">{error}</p>}
+        <div className="relative">
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            value={formData.phone}
+            onChange={handleChange}
+            aria-invalid={!!phoneError}
+            className="peer w-full rounded-xl border border-[#eadde1] bg-[#fffdfd] px-4 pb-2 pt-5 text-base text-[#18181b] placeholder-transparent transition focus:border-[#e61e5b] focus:outline-none focus:ring-2 focus:ring-[#e61e5b]/15"
+            placeholder="Phone Number"
+            required
+          />
+          <label
+            htmlFor="phone"
+            className="absolute left-4 top-2 text-xs text-[#71666a] transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-focus:top-2 peer-focus:text-xs peer-focus:text-[#e61e5b]"
+          >
+            Phone Number <span className="text-rose-500">*</span>
+          </label>
+          {phoneError && <p className="mt-1 text-xs text-red-600">{phoneError}</p>}
+        </div>
 
-      {/* Full Name */}
-      <div className="relative">
-        <input
-          id="name"
-          name="name"
-          type="text"
-          value={formData.name}
-          onChange={handleChange}
-          className="peer w-full rounded-xl border px-4 pt-5 pb-2 text-base text-slate-900 placeholder-transparent focus:ring-2 focus:ring-rose-400 focus:outline-none transition"
-          placeholder="Full Name"
-          required
-        />
-        <label
-          htmlFor="name"
-          className="absolute left-4 top-2 text-xs text-slate-500 transition-all
-          peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-slate-400
-          peer-placeholder-shown:text-sm peer-focus:top-2 peer-focus:text-xs
-          peer-focus:text-rose-600"
-        >
-          Full Name <span className="text-rose-500">*</span>
-        </label>
+        <div className="relative">
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            value={formData.email}
+            onChange={handleChange}
+            aria-invalid={!!emailError}
+            className="peer w-full rounded-xl border border-[#eadde1] bg-[#fffdfd] px-4 pb-2 pt-5 text-base text-[#18181b] placeholder-transparent transition focus:border-[#e61e5b] focus:outline-none focus:ring-2 focus:ring-[#e61e5b]/15"
+            placeholder="Email"
+            required
+          />
+          <label
+            htmlFor="email"
+            className="absolute left-4 top-2 text-xs text-[#71666a] transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-focus:top-2 peer-focus:text-xs peer-focus:text-[#e61e5b]"
+          >
+            Email <span className="text-rose-500">*</span>
+          </label>
+          {emailError && <p className="mt-1 text-xs text-red-600">{emailError}</p>}
+        </div>
       </div>
-
-      {/* Phone Number */}
-      <div className="relative">
-        <input
-          id="phone"
-          name="phone"
-          type="tel"
-          value={formData.phone}
-          onChange={handleChange}
-          className="peer w-full rounded-xl border px-4 pt-5 pb-2 text-base text-slate-900 placeholder-transparent focus:ring-2 focus:ring-rose-400 focus:outline-none transition"
-          placeholder="Phone Number"
-          required
-        />
-        <label
-          htmlFor="phone"
-          className="absolute left-4 top-2 text-xs text-slate-500 transition-all
-          peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-slate-400
-          peer-placeholder-shown:text-sm peer-focus:top-2 peer-focus:text-xs
-          peer-focus:text-rose-600"
-        >
-          Phone Number <span className="text-rose-500">*</span>
-        </label>
-        {phoneError && <p className="text-red-500 text-xs mt-1">{phoneError}</p>}
-      </div>
-
-      {/* Email */}
-      <div className="relative">
-        <input
-          id="email"
-          name="email"
-          type="email"
-          value={formData.email}
-          onChange={handleChange}
-          className="peer w-full rounded-xl border px-4 pt-5 pb-2 text-base text-slate-900 placeholder-transparent focus:ring-2 focus:ring-rose-400 focus:outline-none transition"
-          placeholder="Email"
-          required
-        />
-        <label
-          htmlFor="email"
-          className="absolute left-4 top-2 text-xs text-slate-500 transition-all
-          peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-slate-400
-          peer-placeholder-shown:text-sm peer-focus:top-2 peer-focus:text-xs
-          peer-focus:text-rose-600"
-        >
-          Email <span className="text-rose-500">*</span>
-        </label>
-        {emailError && <p className="text-red-500 text-xs mt-1">{emailError}</p>}
-      </div>
-
-      {/* Address */}
-      <div className="relative">
-        <input
-          id="address"
-          name="address"
-          type="text"
-          value={formData.address}
-          onChange={handleChange}
-          className="peer w-full rounded-xl border px-4 pt-5 pb-2 text-base text-slate-900 placeholder-transparent focus:ring-2 focus:ring-rose-400 focus:outline-none transition"
-          placeholder="Address"
-          required
-        />
-        <label
-          htmlFor="address"
-          className="absolute left-4 top-2 text-xs text-slate-500 transition-all
-          peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-slate-400
-          peer-placeholder-shown:text-sm peer-focus:top-2 peer-focus:text-xs
-          peer-focus:text-rose-600"
-        >
-          Address <span className="text-rose-500">*</span>
-        </label>
-      </div>
-
-      <button
-        type="submit"
-        className="w-full py-3 rounded-xl bg-rose-600 text-white font-semibold hover:bg-rose-700 transition-colors"
-      >
-        Continue to Review
-      </button>
-    </form>
+      <p role="status" className="text-xs text-[#71666a]">
+        {isComplete
+          ? "Your customer details are saved automatically."
+          : "Your details save automatically as you complete the fields."}
+      </p>
+    </div>
   );
 };
 

@@ -1,13 +1,15 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { ChevronDown, Menu, ShoppingCart, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCart } from "@/hooks/useCart";
 
 export const LandingNavbar: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { cartCount } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isHome = location.pathname === "/";
 
   const scrollToSection = (id: string) => {
     setMobileMenuOpen(false);
@@ -26,7 +28,12 @@ export const LandingNavbar: React.FC = () => {
         <nav className="hidden md:flex items-center gap-5 rounded-full bg-white/85 px-3 py-1.5 text-[13px] font-medium text-[#27272a] shadow-sm backdrop-blur-md">
           <button
             onClick={() => navigate("/")}
-            className="rounded-full bg-[#ebe5dc]/90 px-5 py-2 text-[#18181b] shadow-sm backdrop-blur-sm transition hover:bg-white"
+            aria-current={isHome ? "page" : undefined}
+            className={`rounded-full px-5 py-2 transition hover:bg-white ${
+              isHome
+                ? "bg-[#ebe5dc]/90 text-[#18181b] shadow-sm backdrop-blur-sm"
+                : "text-[#27272a] hover:text-[#e61e5b]"
+            }`}
           >
             Home
           </button>

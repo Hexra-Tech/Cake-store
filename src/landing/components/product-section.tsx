@@ -63,8 +63,8 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
               key={p._id}
               product={p}
               isWished={!!wishList[p._id]}
-              toggleWish={toggleWish}
-              addToCart={addToCart}
+              onToggleWish={toggleWish}
+              onAdd={addToCart}
             />
           ))}
         </div>

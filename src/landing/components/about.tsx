@@ -78,7 +78,7 @@ export const AboutSection: React.FC<{
 
           {/* Serif Heading */}
           <h2 className="mt-2 font-serif text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.12] tracking-tight text-[#2d2420] uppercase">
-            ƐVIVI BAKERY —
+            ƐVIVI BAKERY 
             <br />
             CRAFTED WITH PASSION,
             <br />

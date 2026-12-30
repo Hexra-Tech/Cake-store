@@ -7,41 +7,43 @@ type CartSummaryProps = {
 };
 
 export const CartSummary: React.FC<CartSummaryProps> = ({ cart, cartTotal }) => (
-  <div className="p-6 bg-white rounded-2xl shadow-lg border border-slate-200">
-    <h3 className="text-2xl font-serif font-semibold text-slate-800 mb-4">Order Summary</h3>
+  <div className="mt-5">
+    <h3 className="sr-only">Order Summary</h3>
 
     {cart.length === 0 ? (
-      <p className="text-slate-500 text-center py-4">Your cart is empty.</p>
+      <p className="py-5 text-center text-sm text-[#71666a]">Your cart is empty.</p>
     ) : (
       <>
-        <ul className="space-y-4 max-h-64 overflow-y-auto pr-2">
+        <ul className="max-h-80 space-y-4 overflow-y-auto pr-1">
           {cart.map((item) => {
             const price = item.type === "product" ? item.product.price : item.customCake.totalPrice;
             const name = item.type === "product" ? item.product.name : `${item.customCake.flavor} Cake`;
             return (
-              <li key={item.type === "product" ? item.product._id : item.customCake.id} className="flex items-start gap-4">
-                <img
-                  src={item.type === "product" ? item.product.image || "/placeholder.png" : "/custom-cake-placeholder.png"}
-                  alt={name}
-                  className="w-16 h-16 object-cover rounded-lg flex-shrink-0"
-                />
-                <div className="flex-1">
-                  <span className="block font-medium text-slate-700">{name}</span>
-                  <span className="block text-sm text-slate-500">
-                    {item.type === "custom" ? `${item.customCake.size}, ${item.customCake.layers} layers` : "Standard"}
-                  </span>
+              <li key={item.type === "product" ? item.product._id : item.customCake.id} className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <img
+                    src={item.type === "product" ? item.product.image || "/placeholder.png" : "/custom.png"}
+                    alt={name}
+                    className="h-12 w-12 shrink-0 rounded-lg object-cover"
+                  />
+                  <div className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-[#30272a]">{name}</span>
+                    <span className="mt-1 block text-xs text-[#71666a]">
+                      {item.quantity} × {item.type === "custom" ? `${item.customCake.size}, ${item.customCake.layers} layers` : "Bakery favorite"}
+                    </span>
+                  </div>
                 </div>
-                <div className="flex-shrink-0 text-right">
-                  <span className="font-semibold text-slate-800">{item.quantity} x GHS {price.toFixed(2)}</span>
-                </div>
+                <span className="shrink-0 text-sm font-semibold text-[#30272a]">
+                  GHS {(item.quantity * price).toFixed(2)}
+                </span>
               </li>
             );
           })}
         </ul>
 
-        <div className="mt-6 pt-4 border-t-2 border-slate-100 flex justify-between items-center font-bold text-lg">
-          <span>Total:</span>
-          <span>GHS {cartTotal.toFixed(2)}</span>
+        <div className="mt-5 flex items-center justify-between border-t border-[#eee3e6] pt-4 font-semibold">
+          <span className="text-sm text-[#71666a]">Subtotal</span>
+          <span className="text-lg text-[#18181b]">GHS {cartTotal.toFixed(2)}</span>
         </div>
       </>
     )}

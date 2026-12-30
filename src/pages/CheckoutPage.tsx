@@ -1,56 +1,91 @@
-// src/pages/CheckoutPage.tsx
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import axios from "axios";
+import { MapPin, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
 
 import { useCart } from "@/hooks/useCart";
 import { LandingNavbar } from "@/landing/components/navbar";
 import type { CartItem } from "@/contexts/CartContext";
-
 import {
   CustomerForm,
   type CustomerData,
 } from "@/components/checkout/CustomerForm";
-import { OrderReview } from "@/components/checkout/OrderReview";
 import { CartSummary } from "@/components/checkout/CartSummary";
 import {
   DeliveryOptions,
   type DeliveryMethod,
 } from "@/components/checkout/DeliveryOptions";
+import {
+  LocationPicker,
+  type SelectedLocation,
+} from "@/components/checkout/LocationPicker";
 
-// ✅ Environment variable
 const API_URL = import.meta.env.VITE_API_URL as string;
 
 export const CheckoutPage: React.FC = () => {
   const { cart, cartTotal, clearCart } = useCart();
-
   const [customerData, setCustomerData] = useState<CustomerData | null>(null);
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod | null>(null);
-  const [deliveryDate, setDeliveryDate] = useState<string>("");
-  const [deliveryTime, setDeliveryTime] = useState<string>("");
-  const [pickupDate, setPickupDate] = useState<string>("");
-  const [pickupTime, setPickupTime] = useState<string>("");
-
+  const [deliveryDate, setDeliveryDate] = useState("");
+  const [deliveryTime, setDeliveryTime] = useState("");
+  const [pickupDate, setPickupDate] = useState("");
+  const [pickupTime, setPickupTime] = useState("");
+  const [selectedLocation, setSelectedLocation] = useState<SelectedLocation | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [activeSection, setActiveSection] = useState<
-    "details" | "delivery" | "review"
-  >("details");
+  const [isReviewing, setIsReviewing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-
   const [currentStepMessage, setCurrentStepMessage] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
 
-  const isFormComplete = !!customerData;
   const isCartEmpty = cart.length === 0;
-  const isDeliverySelected = !!deliveryMethod;
+  const handleLocationChange = (location: SelectedLocation | null) => {
+    setSelectedLocation(location);
+    if (location) setMessage(null);
+    setCustomerData((current) =>
+      current ? { ...current, address: location?.address ?? "" } : current,
+    );
+  };
 
-  const handlePlaceOrder = async () => {
-    if (!customerData || !deliveryMethod || isCartEmpty) {
-      setMessage("Please complete all sections before placing your order.");
+  const handleContinueToReview = () => {
+    setMessage(null);
+    if (isCartEmpty) {
+      setMessage("Your cart is empty.");
+      return;
+    }
+    if (!customerData) {
+      setMessage("Please complete your name, email, and phone number.");
+      return;
+    }
+    if (!selectedLocation) {
+      setMessage("Please choose your location on the map.");
+      return;
+    }
+    if (!deliveryMethod) {
+      setMessage("Please choose delivery or pickup.");
+      return;
+    }
+    if (deliveryMethod === "Delivery" && (!deliveryDate || !deliveryTime)) {
+      setMessage("Please select a delivery date and time.");
+      return;
+    }
+    if (deliveryMethod === "Pickup" && (!pickupDate || !pickupTime)) {
+      setMessage("Please select a pickup date and time.");
       return;
     }
 
-    // ✅ Validate based on selected method
+    setIsReviewing(true);
+  };
+
+  const handlePlaceOrder = async () => {
+    if (!customerData || !deliveryMethod || isCartEmpty) {
+      setMessage("Please complete your customer details and choose a delivery method.");
+      return;
+    }
+    if (!selectedLocation) {
+      setMessage("Please choose your location on the map.");
+      return;
+    }
     if (deliveryMethod === "Delivery" && (!deliveryDate || !deliveryTime)) {
       setMessage("Please select a delivery date and time.");
       return;
@@ -65,12 +100,10 @@ export const CheckoutPage: React.FC = () => {
     setProgress(0);
 
     try {
-      // Step 1: Validate details
       setCurrentStepMessage("Validating your order details...");
       await new Promise((resolve) => setTimeout(resolve, 500));
       setProgress(25);
 
-      // Step 2: Map cart items for order
       const mappedItems = cart.map((item: CartItem) => {
         if (item.type === "product") {
           return {
@@ -100,14 +133,13 @@ export const CheckoutPage: React.FC = () => {
           return acc + item.customCake.totalPrice * item.quantity;
         }, 0) || cartTotal;
 
-      // ✅ Conditionally include date/time fields based on method
       const orderPayload =
         deliveryMethod === "Delivery"
           ? {
               customerName: customerData.name,
               email: customerData.email,
               phone: customerData.phone,
-              address: customerData.address,
+              address: selectedLocation?.address ?? customerData.address,
               deliveryMethod,
               deliveryDate,
               deliveryTime,
@@ -126,12 +158,10 @@ export const CheckoutPage: React.FC = () => {
               totalPrice,
             };
 
-      // Step 3: Create order
       const orderResponse = await axios.post(`${API_URL}/api/orders`, orderPayload);
       const orderId: string | undefined = orderResponse.data?._id;
       if (!orderId) throw new Error("Order creation failed: no ID returned.");
 
-      // Step 4: Initiate payment
       setCurrentStepMessage("Initiating secure payment...");
       setProgress(75);
 
@@ -143,22 +173,16 @@ export const CheckoutPage: React.FC = () => {
 
       const authorizationUrl: string | undefined =
         paymentResponse.data?.payment?.authorization_url;
+      if (!authorizationUrl) throw new Error("Payment link not returned from server.");
 
-      if (!authorizationUrl) {
-        throw new Error("Payment link not returned from server.");
-      }
-
-      // Step 5: Redirect to payment
       setCurrentStepMessage("Finalizing your receipt and redirecting...");
       setProgress(100);
       clearCart();
-
       setTimeout(() => {
         window.location.href = authorizationUrl;
       }, 300);
     } catch (error: unknown) {
       console.error(error);
-
       let errorMessage = "Payment initiation failed.";
       if (axios.isAxiosError(error)) {
         errorMessage =
@@ -166,8 +190,7 @@ export const CheckoutPage: React.FC = () => {
       } else if (error instanceof Error) {
         errorMessage = error.message;
       }
-
-      setMessage(errorMessage);
+      toast.error(errorMessage);
       setIsProcessing(false);
       setProgress(0);
       setCurrentStepMessage(null);
@@ -175,236 +198,248 @@ export const CheckoutPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white font-sans">
-      <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-8 sm:pt-6 lg:px-12">
-        <LandingNavbar />
-      </div>
-      <div className="max-w-7xl mx-auto px-4 py-12 md:flex md:gap-10">
-        {/* LEFT SECTION */}
-        <div className="md:w-2/3 space-y-8">
-          <h1 className="text-4xl font-extrabold text-rose-600 mb-8">Checkout</h1>
+    <div className="min-h-screen bg-[#fdf0f4] font-sans text-[#18181b]">
+      <LandingNavbar />
+      <main className="mx-auto max-w-7xl px-4 pb-16 pt-24 sm:px-8 lg:px-12">
+        <header className="mb-8 border-b border-[#e61e5b]/15 pb-5 sm:mb-10">
+          <span className="font-serif text-base italic text-[#e61e5b]">
+            Almost Yours
+          </span>
+          <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
+            <h1 className="font-serif text-3xl font-bold uppercase tracking-tight sm:text-4xl">
+              {isReviewing ? "Review your order" : "Checkout"}
+            </h1>
+            <p className="text-sm text-[#71666a]">
+              {isReviewing
+                ? "Check your details and items before payment."
+                : "A few details, then your cake is on its way."}
+            </p>
+          </div>
+        </header>
 
-          {message && (
-            <div
-              className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl relative mb-6"
-              role="alert"
-            >
-              <span className="block sm:inline">{message}</span>
-            </div>
-          )}
+        {isReviewing ? (
+          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12">
+            <div className="min-w-0">
+              <button
+                type="button"
+                onClick={() => setIsReviewing(false)}
+                className="mb-6 text-sm font-semibold text-[#c9164d] hover:underline"
+              >
+                ← Back to checkout
+              </button>
 
-          {/* 1️⃣ Customer Details */}
-          <div className="bg-slate-50 p-6 rounded-3xl shadow-lg">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-2xl font-bold text-slate-800">1. Customer Details</h2>
-              {activeSection !== "details" && isFormComplete && (
-                <button
-                  onClick={() => setActiveSection("details")}
-                  className="text-sm text-rose-500 font-semibold hover:underline"
+              {message && (
+                <div
+                  role="alert"
+                  className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
                 >
-                  Edit
-                </button>
+                  {message}
+                </div>
               )}
+
+              <section className="border-b border-[#e61e5b]/15 pb-6">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e61e5b]">
+                  Customer information
+                </p>
+                <h2 className="mt-1 font-serif text-2xl font-semibold">
+                  Delivery contact
+                </h2>
+                <dl className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+                  <div>
+                    <dt className="text-xs text-[#71666a]">Full name</dt>
+                    <dd className="mt-1 break-words text-sm font-medium">
+                      {customerData?.name}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-[#71666a]">Phone</dt>
+                    <dd className="mt-1 break-words text-sm font-medium">
+                      {customerData?.phone}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-[#71666a]">Email</dt>
+                    <dd className="mt-1 break-words text-sm font-medium">
+                      {customerData?.email}
+                    </dd>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs text-[#71666a]">Pinned address</dt>
+                    <dd className="mt-1 break-words text-sm font-medium">
+                      {selectedLocation?.address}
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+
+              <section className="mt-7">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e61e5b]">
+                  Fulfilment
+                </p>
+                <h2 className="mt-1 font-serif text-2xl font-semibold">
+                  {deliveryMethod === "Delivery" ? "Delivery" : "Pickup"}
+                </h2>
+                <dl className="mt-5 grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <dt className="text-xs text-[#71666a]">Date</dt>
+                    <dd className="mt-1 text-sm font-medium">
+                      {deliveryMethod === "Delivery" ? deliveryDate : pickupDate}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-[#71666a]">Time</dt>
+                    <dd className="mt-1 text-sm font-medium">
+                      {deliveryMethod === "Delivery" ? deliveryTime : pickupTime}
+                    </dd>
+                  </div>
+                </dl>
+              </section>
             </div>
 
-            <AnimatePresence mode="wait">
-              {activeSection === "details" ? (
-                <motion.div
-                  key="details"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                >
-                  <CustomerForm
-                    initialValues={customerData ?? undefined}
-                    onComplete={(data) => {
-                      setCustomerData(data);
-                      setActiveSection("delivery");
-                    }}
-                  />
-                </motion.div>
-              ) : (
-                isFormComplete && (
-                  <motion.div
-                    key="summary-details"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                  >
-                    <p className="text-slate-600">Name: {customerData?.name}</p>
-                    <p className="text-slate-600">Email: {customerData?.email}</p>
-                    <p className="text-slate-600">Phone: {customerData?.phone}</p>
-                    <p className="text-slate-600">Address: {customerData?.address}</p>
-                  </motion.div>
-                )
-              )}
-            </AnimatePresence>
+            <aside className="border-t border-[#e61e5b]/15 pt-7 lg:sticky lg:top-28 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e61e5b]">
+                Order review
+              </p>
+              <CartSummary cart={cart} cartTotal={cartTotal} />
+              <button
+                type="button"
+                onClick={handlePlaceOrder}
+                disabled={isProcessing}
+                className="mt-5 w-full max-w-[280px] rounded-full bg-[#e61e5b] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#c9164d] disabled:cursor-not-allowed disabled:bg-[#d8c8cd] sm:w-auto lg:w-full"
+              >
+                {isProcessing ? "Processing..." : "Place order & pay securely"}
+              </button>
+              <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[#71666a]">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Secure checkout · Payment handled safely
+              </p>
+            </aside>
+          </div>
+        ) : (
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12">
+          <div className="min-w-0">
+            {message && (
+              <div
+                role="alert"
+                className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              >
+                {message}
+              </div>
+            )}
+
+            <section className="border-b border-[#e61e5b]/15 pb-8">
+              <div className="mb-5">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e61e5b]">
+                  01 · Customer information
+                </p>
+                <h2 className="mt-1 font-serif text-2xl font-semibold">
+                  Who should we deliver to?
+                </h2>
+                <p className="mt-1 text-sm text-[#71666a]">
+                  Add your contact details and pin the delivery spot below.
+                </p>
+              </div>
+
+              <CustomerForm
+                initialValues={customerData ?? undefined}
+                onChange={(data) => {
+                  setCustomerData(data ? {
+                    ...data,
+                    address: selectedLocation?.address ?? data.address,
+                  } : null);
+                  setMessage(null);
+                }}
+              />
+
+              <div className="mt-7 border-t border-[#eee3e6] pt-5">
+                <div className="mb-4 flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-[#e61e5b]" />
+                  <h3 className="font-semibold">Choose your location</h3>
+                  {selectedLocation && (
+                    <span className="ml-auto text-xs font-medium text-emerald-700">
+                      Location pinned
+                    </span>
+                  )}
+                </div>
+                <LocationPicker
+                  value={selectedLocation}
+                  onChange={handleLocationChange}
+                />
+              </div>
+            </section>
+
+            <section className="mt-8 border-t border-[#e61e5b]/15 pt-7">
+              <div className="mb-5">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e61e5b]">
+                  02 · Fulfilment
+                </p>
+                <h2 className="mt-1 font-serif text-2xl font-semibold">
+                  When would you like it?
+                </h2>
+              </div>
+              <DeliveryOptions
+                selectedMethod={deliveryMethod}
+                onSelect={(method) => {
+                  setDeliveryMethod(method);
+                  setMessage(null);
+                }}
+                deliveryDate={deliveryDate}
+                deliveryTime={deliveryTime}
+                onDateChange={setDeliveryDate}
+                onTimeChange={setDeliveryTime}
+                pickupDate={pickupDate}
+                pickupTime={pickupTime}
+                onPickupDateChange={setPickupDate}
+                onPickupTimeChange={setPickupTime}
+              />
+            </section>
           </div>
 
-          {/* 2️⃣ Delivery Options */}
-          <div className="bg-slate-50 p-6 rounded-3xl shadow-lg">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-2xl font-bold text-slate-800">2. Delivery Options</h2>
-              {activeSection !== "delivery" && isDeliverySelected && (
-                <button
-                  onClick={() => setActiveSection("delivery")}
-                  className="text-sm text-rose-500 font-semibold hover:underline"
-                >
-                  Edit
-                </button>
-              )}
+          <aside className="border-t border-[#e61e5b]/15 pt-7 lg:sticky lg:top-28 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e61e5b]">
+                03 · Your order
+              </p>
+              <CartSummary cart={cart} cartTotal={cartTotal} />
+
+              <button
+                type="button"
+                onClick={handleContinueToReview}
+                className="mt-5 w-full max-w-[280px] rounded-full bg-[#e61e5b] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#c9164d] disabled:cursor-not-allowed disabled:bg-[#d8c8cd] sm:w-auto lg:w-full"
+              >
+                Continue to secure payment
+              </button>
+              <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[#71666a]">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Secure checkout · Payment handled safely
+              </p>
             </div>
-
-            <AnimatePresence mode="wait">
-              {activeSection === "delivery" ? (
-                <motion.div
-                  key="delivery"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                >
-                  <DeliveryOptions
-                    selectedMethod={deliveryMethod}
-                    onSelect={setDeliveryMethod}
-                    deliveryDate={deliveryDate}
-                    deliveryTime={deliveryTime}
-                    onDateChange={setDeliveryDate}
-                    onTimeChange={setDeliveryTime}
-                    pickupDate={pickupDate}
-                    pickupTime={pickupTime}
-                    onPickupDateChange={setPickupDate}
-                    onPickupTimeChange={setPickupTime}
-                  />
-                  <button
-                    onClick={() => setActiveSection("review")}
-                    className="w-full mt-4 py-3 rounded-xl bg-rose-500 text-white font-bold hover:bg-rose-600 disabled:bg-gray-400"
-                    disabled={!isDeliverySelected}
-                  >
-                    Proceed to Review
-                  </button>
-                </motion.div>
-              ) : (
-                isDeliverySelected && (
-                  <motion.div
-                    key="summary-delivery"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                  >
-                    <p className="text-slate-600">
-                      Delivery Method: {deliveryMethod}
-                    </p>
-
-                    {deliveryMethod === "Delivery" ? (
-                      <>
-                        <p className="text-slate-600">
-                          Date: {deliveryDate || "Not set"}
-                        </p>
-                        <p className="text-slate-600">
-                          Time: {deliveryTime || "Not set"}
-                        </p>
-                      </>
-                    ) : (
-                      <>
-                        <p className="text-slate-600">
-                          Pickup Date: {pickupDate || "Not set"}
-                        </p>
-                        <p className="text-slate-600">
-                          Pickup Time: {pickupTime || "Not set"}
-                        </p>
-                      </>
-                    )}
-                  </motion.div>
-                )
-              )}
-            </AnimatePresence>
-          </div>
-
-         {/* 3️⃣ Order Review */}
-<div className="bg-slate-50 p-6 rounded-3xl shadow-lg">
-  <div className="flex justify-between items-center mb-4">
-    <h2 className="text-2xl font-bold text-slate-800">3. Order Review</h2>
-    {activeSection !== "review" && (
-      <button
-        onClick={() => setActiveSection("review")}
-        className="text-sm text-rose-500 font-semibold hover:underline"
-        disabled={!isFormComplete || !isDeliverySelected}
-      >
-        Edit
-      </button>
-    )}
-  </div>
-
-  <AnimatePresence mode="wait">
-    {activeSection === "review" ? (
-      <motion.div
-        key="review"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -20 }}
-      >
-        <OrderReview
-          deliveryMethod={deliveryMethod || undefined}
-          deliveryDate={deliveryDate}
-          deliveryTime={deliveryTime}
-          pickupDate={pickupDate}
-          pickupTime={pickupTime}
-        />
-        <button
-          onClick={handlePlaceOrder}
-          className="w-full mt-4 py-3 rounded-xl bg-rose-500 text-white font-bold hover:bg-rose-600 disabled:bg-gray-400"
-          disabled={
-            !isFormComplete ||
-            !isDeliverySelected ||
-            isCartEmpty ||
-            isProcessing
-          }
-        >
-          {isProcessing ? "Processing..." : "Place Order"}
-        </button>
-      </motion.div>
-    ) : (
-      <motion.div
-        key="summary-review"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        <p className="text-sm text-slate-500">Order ready for review.</p>
-      </motion.div>
-    )}
-  </AnimatePresence>
-</div>
-
+          </aside>
         </div>
+        )}
+      </main>
 
-        {/* RIGHT SECTION */}
-        <div className="md:w-1/3 mt-10 md:mt-0">
-          <div className="sticky top-28 bg-rose-100 p-6 rounded-3xl shadow-xl">
-            <CartSummary cart={cart} cartTotal={cartTotal} />
-          </div>
-        </div>
-      </div>
-
-      {/* PROCESSING OVERLAY */}
       <AnimatePresence>
         {isProcessing && (
           <motion.div
-            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="w-full max-w-md bg-white p-6 rounded-lg shadow-xl text-center">
-              <h2 className="text-2xl font-bold text-gray-800 mb-4">
-                Placing Your Order...
+            <div className="w-full max-w-md rounded-2xl bg-white p-6 text-center shadow-xl">
+              <h2 className="mb-4 font-serif text-2xl font-bold text-[#18181b]">
+                Placing your order...
               </h2>
-              <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden mb-4">
+              <div className="mb-4 h-2 w-full overflow-hidden rounded-full bg-gray-200">
                 <motion.div
-                  className="h-full bg-rose-500 rounded-full"
+                  className="h-full rounded-full bg-[#e61e5b]"
                   initial={{ width: 0 }}
                   animate={{ width: `${progress}%` }}
                   transition={{ duration: 0.5, ease: "easeInOut" }}
                 />
               </div>
-              <p className="text-gray-600 font-medium text-lg">
+              <p className="text-sm text-[#71666a]">
                 {currentStepMessage || "Preparing to process..."}
               </p>
             </div>
