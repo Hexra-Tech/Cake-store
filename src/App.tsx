@@ -9,6 +9,7 @@ import { Toaster } from "./components/ui/sonner";
 import Home from "./pages/home";
 import { MenuPage } from "./pages/shop";
 import { ProductDetailsPage } from "./pages/ProductDetailsPage";
+import { OpeningCurtain } from "./components/ui/OpeningCurtain";
 import { CheckoutPage } from "./pages/CheckoutPage";
 import PaymentSuccess from "./pages/PaymentSuccess";
 
@@ -47,6 +48,7 @@ function App() {
     <AuthProvider>
       <CartProvider>
         <Router>
+          <OpeningCurtain />
           {/* ✅ Scroll to top on every route change */}
           <ScrollToTop />
           <Toaster />

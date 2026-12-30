@@ -18,24 +18,37 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
   addToCart,
 }) => {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
+    <div
+      className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4"
+      aria-busy={loading}
+      aria-label={loading ? "Loading products" : "Products"}
+    >
+      {loading && (
+        <span role="status" className="sr-only">
+          Loading product cards
+        </span>
+      )}
       {loading
         ? Array.from({ length: 8 }).map((_, i) => (
-            <div
+            <article
               key={i}
-              className="rounded-[28px] bg-white p-2.5 shadow-md animate-pulse"
+              aria-hidden="true"
+              className="animate-pulse overflow-hidden rounded-3xl border border-rose-100 bg-white shadow-sm"
             >
-              <div className="h-52 w-full rounded-[22px] bg-slate-200" />
-              <div className="px-2.5 pt-3.5 pb-2 space-y-3">
-                <div className="h-5 bg-slate-200 rounded w-3/4" />
-                <div className="h-3 bg-slate-200 rounded w-1/2" />
-                <div className="h-3 bg-slate-200 rounded w-full" />
-                <div className="flex items-center justify-between pt-2">
-                  <div className="h-6 bg-slate-200 rounded w-20" />
-                  <div className="h-9 bg-slate-300 rounded-full w-28" />
+              <div className="relative aspect-square bg-[#f8e8ec]">
+                <div className="absolute right-3 top-3 h-9 w-9 rounded-full bg-white/80" />
+              </div>
+              <div className="flex min-h-36 flex-1 flex-col p-4">
+                <div className="h-4 w-3/4 rounded bg-[#f4dce2]" />
+                <div className="mt-2 h-4 w-1/2 rounded bg-[#f4dce2]" />
+                <div className="mt-3 h-3 w-full rounded bg-[#f7e8ec]" />
+                <div className="mt-2 h-3 w-4/5 rounded bg-[#f7e8ec]" />
+                <div className="mt-auto flex items-center justify-between gap-2 pt-5">
+                  <div className="h-5 w-16 rounded bg-[#f4dce2]" />
+                  <div className="h-9 w-20 rounded-full bg-[#f4dce2]" />
                 </div>
               </div>
-            </div>
+            </article>
           ))
         : products.map((p) => (
             <ProductCard

@@ -1,5 +1,5 @@
 // src/components/checkout/DeliveryOptions.tsx
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { toast } from "sonner";
 
 export type DeliveryMethod = "Delivery" | "Pickup";
@@ -29,26 +29,17 @@ export const DeliveryOptions: React.FC<DeliveryOptionsProps> = ({
   onPickupDateChange,
   onPickupTimeChange,
 }) => {
-  const [showModal, setShowModal] = useState(false);
-
-  // Show Yango info only when Delivery is selected
-  useEffect(() => {
-    if (selectedMethod === "Delivery") {
-      setShowModal(true);
-    }
-  }, [selectedMethod]);
-
-  // ✅ Date validation + express fee check
   const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const dateValue = e.target.value;
 
-    if (selectedMethod === "Delivery") {
-      onDateChange(dateValue);
-    } else if (selectedMethod === "Pickup") {
+    if (selectedMethod === "Pickup") {
       onPickupDateChange(dateValue);
+    } else {
+      onDateChange(dateValue);
     }
 
-    const selected = new Date(dateValue);
+    if (!dateValue) return;
+    const selected = new Date(`${dateValue}T00:00:00`);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const diffDays = Math.floor(
@@ -67,27 +58,22 @@ export const DeliveryOptions: React.FC<DeliveryOptionsProps> = ({
       return;
     }
 
-    if (selectedMethod === "Delivery") {
-      onTimeChange(timeValue);
-    } else if (selectedMethod === "Pickup") {
+    if (selectedMethod === "Pickup") {
       onPickupTimeChange(timeValue);
+    } else {
+      onTimeChange(timeValue);
     }
   };
 
   return (
     <>
-      <div className="border rounded-2xl p-6 bg-white shadow-sm space-y-5">
-        <h2 className="text-xl font-serif font-semibold text-slate-800 border-b pb-2">
-          Delivery Options
-        </h2>
-
-        <div className="space-y-3">
-          {/* Delivery Option */}
+      <div className="space-y-5">
+        <div className="grid gap-3 sm:grid-cols-2">
           <label
-            className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition ${
+            className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${
               selectedMethod === "Delivery"
-                ? "border-rose-500 bg-rose-50"
-                : "hover:border-rose-400"
+                ? "border-[#e61e5b] bg-white shadow-sm"
+                : "border-[#eadde1] bg-white/60 hover:border-[#e61e5b]/50"
             }`}
           >
             <input
@@ -96,17 +82,19 @@ export const DeliveryOptions: React.FC<DeliveryOptionsProps> = ({
               value="Delivery"
               checked={selectedMethod === "Delivery"}
               onChange={(e) => onSelect(e.target.value as DeliveryMethod)}
-              className="accent-rose-600"
+              className="h-4 w-4 accent-[#e61e5b]"
             />
-            <span className="text-slate-700 font-medium">Delivery</span>
+            <span>
+              <span className="block text-sm font-semibold">Delivery</span>
+              <span className="mt-0.5 block text-xs text-[#71666a]">To your pinned location</span>
+            </span>
           </label>
 
-          {/* Pickup Option */}
           <label
-            className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition ${
+            className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${
               selectedMethod === "Pickup"
-                ? "border-rose-500 bg-rose-50"
-                : "hover:border-rose-400"
+                ? "border-[#e61e5b] bg-white shadow-sm"
+                : "border-[#eadde1] bg-white/60 hover:border-[#e61e5b]/50"
             }`}
           >
             <input
@@ -115,78 +103,50 @@ export const DeliveryOptions: React.FC<DeliveryOptionsProps> = ({
               value="Pickup"
               checked={selectedMethod === "Pickup"}
               onChange={(e) => onSelect(e.target.value as DeliveryMethod)}
-              className="accent-rose-600"
+              className="h-4 w-4 accent-[#e61e5b]"
             />
-            <span className="text-slate-700 font-medium">Pickup</span>
+            <span>
+              <span className="block text-sm font-semibold">Pickup</span>
+              <span className="mt-0.5 block text-xs text-[#71666a]">Collect from our bakery</span>
+            </span>
           </label>
         </div>
 
-        {/* Show Date & Time for both Delivery and Pickup */}
-        {selectedMethod && (
-          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-slate-700 font-semibold mb-2">
-                {selectedMethod === "Delivery"
-                  ? "Delivery Date"
-                  : "Pickup Date"}
-              </label>
-              <input
-                type="date"
-                value={
-                  selectedMethod === "Delivery" ? deliveryDate : pickupDate
-                }
-                onChange={handleDateChange}
-                min={new Date().toISOString().split("T")[0]}
-                className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-slate-700 font-semibold mb-2">
-                {selectedMethod === "Delivery"
-                  ? "Delivery Time"
-                  : "Pickup Time"}
-              </label>
-              <input
-                type="time"
-                value={
-                  selectedMethod === "Delivery" ? deliveryTime : pickupTime
-                }
-                onChange={handleTimeChange}
-                min="08:00"
-                max="17:00"
-                required
-                className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500"
-              />
-            </div>
-          </div>
+        {selectedMethod === "Delivery" && (
+          <p className="rounded-xl bg-white/70 px-4 py-3 text-xs leading-relaxed text-[#71666a]">
+            Delivery is fulfilled with Yango. Fees may vary by distance and traffic and are paid on arrival.
+          </p>
         )}
-      </div>
+        <div className="mx-auto grid w-full min-w-0 max-w-[256px] grid-cols-2 gap-4 sm:mx-0 sm:max-w-[360px] sm:gap-3">
+          <div className="min-w-0">
+            <label className="mb-2 block text-xs font-medium text-[#4a3f3a] sm:text-sm">
+              {selectedMethod ? `${selectedMethod} Date` : "Date"}
+            </label>
+            <input
+              type="date"
+              value={selectedMethod === "Pickup" ? pickupDate : deliveryDate}
+              onChange={handleDateChange}
+              min={new Date().toISOString().split("T")[0]}
+              className="w-full min-w-0 max-w-full rounded-xl border border-[#eadde1] bg-white px-1 py-2.5 text-[10px] focus:border-[#e61e5b] focus:outline-none focus:ring-2 focus:ring-[#e61e5b]/15 sm:px-3 sm:text-sm"
+            />
+          </div>
 
-      {/* Delivery Info Modal (only for Delivery) */}
-      {showModal && selectedMethod === "Delivery" && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-2">
-          <div
-            className="bg-white rounded-2xl shadow-xl p-2 sm:p-8 w-[95vw] max-w-xs sm:max-w-md mx-auto text-center relative"
-            style={{ maxHeight: "60vh", overflowY: "auto" }}
-          >
-            <h3 className="text-base sm:text-xl font-bold text-rose-600 mb-4">
-              Delivery Information
-            </h3>
-            <p className="text-slate-700 mb-6 text-xs sm:text-base">
-              We partner with Yango for all our delivery services. Delivery
-              prices may vary due to factors like distance and traffic. You’ll
-              pay upon arrival.
-            </p>
-            <button
-              className="mt-2 px-3 py-2 sm:px-6 sm:py-2 rounded-lg bg-rose-600 text-white font-semibold shadow hover:bg-rose-700 transition w-full sm:w-auto"
-              onClick={() => setShowModal(false)}
-            >
-              Got it
-            </button>
+          <div className="min-w-0">
+            <label className="mb-2 block text-xs font-medium text-[#4a3f3a] sm:text-sm">
+              {selectedMethod ? `${selectedMethod} Time` : "Time"}
+            </label>
+            <input
+              type="time"
+              value={selectedMethod === "Pickup" ? pickupTime : deliveryTime}
+              onChange={handleTimeChange}
+              min="08:00"
+              max="17:00"
+              required
+              className="w-full min-w-0 max-w-full rounded-xl border border-[#eadde1] bg-white px-1 py-2.5 text-[10px] focus:border-[#e61e5b] focus:outline-none focus:ring-2 focus:ring-[#e61e5b]/15 sm:px-3 sm:text-sm"
+            />
           </div>
         </div>
-      )}
+      </div>
     </>
   );
 };
