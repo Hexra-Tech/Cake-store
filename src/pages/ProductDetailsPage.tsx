@@ -43,13 +43,7 @@ export const ProductDetailsPage: React.FC = () => {
 
   const handleAddToCart = () => {
     if (!product) return;
-    addToCart({
-      _id: product._id,
-      name: product.name,
-      price: product.price,
-      image: product.image,
-      quantity: 1,
-    });
+    addToCart(product);
     toast.success(`${product.name} added to cart!`);
   };
 

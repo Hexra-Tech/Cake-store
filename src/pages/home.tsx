@@ -1,9 +1,8 @@
 // src/pages/components/home.tsx
 import { useState, useEffect } from "react";
-import { ShoppingCart, Menu, X } from "lucide-react";
+import { ShoppingCart, X } from "lucide-react";
 import type { JSX } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { NAV_LINKS } from "../types/navs";
+import { useNavigate } from "react-router-dom";
 import type { Product } from "@/api/index";
 import { SAMPLE_PRODUCTS } from "@/types/data/products";
 import { HeroSection } from "../landing/components/hero";
@@ -20,7 +19,6 @@ import { useCart } from "@/hooks/useCart";
 export default function CakeShop(): JSX.Element {
   const { cart, addToCart, removeFromCart, cartCount } = useCart();
   const [products, setProducts] = useState<Product[]>(SAMPLE_PRODUCTS as unknown as Product[]);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [selectedType, setSelectedType] = useState<string | null>("birthday");
   const [wishList, setWishList] = useState<Record<string, boolean>>({});
   const [rating] = useState(4.6);
@@ -30,30 +28,7 @@ export default function CakeShop(): JSX.Element {
     { id: "3", name: "Spenzy", text: "Quick delivery but would like more flavor options.", stars: 4 },
   ]);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [santaAnimating, setSantaAnimating] = useState(0);
   const navigate = useNavigate();
-
-  // Trigger Santa animation continuously
-  useEffect(() => {
-    let animationCount = 0;
-    
-    const runAnimation = () => {
-      animationCount++;
-      setSantaAnimating(animationCount);
-      
-      // Schedule next animation to start after current one finishes + small delay
-      setTimeout(() => {
-        runAnimation();
-      }, 10500); // Animation duration (10s) + 500ms delay to ensure full exit
-    };
-
-    // Start first animation immediately
-    runAnimation();
-
-    return () => {
-      // Cleanup on unmount
-    };
-  }, []);
 
   useEffect(() => {
     const fetchProducts = async () => {
