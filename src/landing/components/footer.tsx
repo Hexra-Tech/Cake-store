@@ -14,7 +14,7 @@ export const FooterSection: React.FC = () => {
   };
 
   return (
-    <footer className="relative w-full bg-[#5c0d22] text-[#fde2e8] mt-12">
+    <footer className="relative w-full bg-[#de6285] text-[#fde2e8] mt-12">
       {/* Wavy Top Edge */}
       <div className="pointer-events-none absolute -top-10 left-0 w-full overflow-hidden leading-none sm:-top-14">
         <svg
@@ -24,7 +24,7 @@ export const FooterSection: React.FC = () => {
         >
           <path
             d="M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440,80 L0,80 Z"
-            fill="#5c0d22"
+            fill="#de6285"
           />
         </svg>
       </div>
@@ -36,7 +36,7 @@ export const FooterSection: React.FC = () => {
             <img
               src="/logo.png"
               alt="Ɛvivi Bakery"
-              className="h-10 w-10 rounded-full object-cover ring-2 ring-[#ff2e6c]/60"
+              className="h-10 w-10 rounded-cover"
             />
 
             <h2 className="mt-5 font-serif text-3xl sm:text-4xl font-black uppercase leading-[1.02] tracking-tight">

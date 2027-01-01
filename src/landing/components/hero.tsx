@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowUpRight, Globe, Instagram } from "lucide-react";
+import { ArrowUpRight, CakeSlice, Instagram } from "lucide-react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 
@@ -39,7 +39,7 @@ export function HeroSection() {
 
       <div className="absolute left-[2.7%] top-[17%] z-[3] w-[38%] max-md:left-[4%] max-md:top-[11.5%] max-md:w-[78%] max-md:before:absolute max-md:before:-inset-x-[4%] max-md:before:-top-[4%] max-md:before:-bottom-[42%] max-md:before:-z-10 max-md:before:bg-[linear-gradient(90deg,rgba(253,240,244,0.98)_0%,rgba(253,240,244,0.96)_82%,rgba(253,240,244,0)_100%)] max-md:before:content-['']">
         <div className="ml-[20%] flex items-center gap-[6px] whitespace-nowrap text-[clamp(26px,3.1vw,42px)] font-light uppercase leading-none tracking-[0.025em] text-[#55514b] max-md:ml-[18%] max-md:gap-[3px] max-md:text-[clamp(25px,7.3vw,54px)]">
-          <Globe className="h-[clamp(32px,3.4vw,48px)] w-[clamp(32px,3.4vw,48px)] shrink-0 stroke-[1.15] text-[#b7afa1] max-md:h-[clamp(34px,9vw,62px)] max-md:w-[clamp(34px,9vw,62px)]" aria-hidden="true" />
+          <CakeSlice className="h-[clamp(32px,3.4vw,48px)] w-[clamp(32px,3.4vw,48px)] shrink-0 stroke-[1.15] text-[#b7afa1] max-md:h-[clamp(34px,9vw,62px)] max-md:w-[clamp(34px,9vw,62px)]" aria-hidden="true" />
           <span>Artisanal</span>
         </div>
         <h1 className="mt-1 text-[clamp(30px,3.7vw,46px)] font-medium uppercase leading-[1.05] tracking-[-0.055em] max-md:mt-px max-md:text-[clamp(30px,7.6vw,57px)] max-md:leading-[0.99] max-md:tracking-[-0.06em] max-[380px]:text-[29px]">
