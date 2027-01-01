@@ -119,20 +119,20 @@ export const MenuPage: React.FC = () => {
           )}
         </motion.div>
 
-        <div className="mx-auto mb-5 flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto mb-5 flex max-w-7xl flex-row items-center justify-between gap-2.5 sm:gap-3">
           <button
             onClick={() => setShowFilters(true)}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#e61e5b]/25 bg-white px-4 py-2.5 text-sm font-semibold text-[#4a3f3a] transition hover:border-[#e61e5b] hover:bg-[#fff8fa] sm:w-auto"
+            className="inline-flex min-h-11 flex-1 sm:flex-none items-center justify-center gap-2 rounded-full border border-[#e61e5b]/25 bg-white px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#4a3f3a] transition hover:border-[#e61e5b] hover:bg-[#fff8fa]"
           >
             <SlidersHorizontal className="h-4 w-4 text-[#e61e5b]" />
-            Filter cakes
+            <span>Filter cakes</span>
           </button>
           <button
             onClick={() => setShowCustomizer(true)}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#e61e5b] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#c9164d] sm:w-auto"
+            className="inline-flex min-h-11 flex-1 sm:flex-none items-center justify-center gap-2 rounded-full bg-[#e61e5b] px-3 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold text-white transition hover:bg-[#c9164d]"
           >
             <CakeSlice className="h-4 w-4" />
-            Customize a cake
+            <span>Customize a cake</span>
           </button>
         </div>
 
